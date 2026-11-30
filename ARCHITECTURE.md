@@ -1,0 +1,68 @@
+# Kien Truc Du An – Thien Ha Kieu Hung
+
+## Tong quan
+Du an la mot game RPG the gioi mo, local-first, choi duoc khong can Internet. Kien tro dung voi mot Game Engine local va mot model AI local (llama.cpp + Qwen2.5-3B GGUF Q4_K_M) xu ly tuong tac va ke chuyen.
+
+## Ngon ngu va framework
+- Backend: Python + FastAPI
+- Frontend: HTML + CSS + JavaScript (vanilla)
+- Co so du lieu: SQLite
+- AI Runtime: llama.cpp + Vulkan
+- Model: Qwen2.5-3B-Instruct GGUF Q4_K_M
+
+## Cau truc thu muc
+```
+text-v2/
+├── backend/        # FastAPI API va Game Engine
+│   ├── api/        # Route API
+│   ├── core/       # Cau hinh, logging, xu ly loi
+│   ├── engine/     # Game Engine (nguon du lieu co thuan duy nhat)
+│   ├── ai/         # Tich hop llama.cpp, prompt
+│   ├── world/      # He thong the gioi, ban do, vach quyen
+│   ├── quests/     # He thong nhiem vu
+│   ├── systems/    # He thong game khac (kinh te, chinh tri, dich tranh...)
+│   ├── database/   # Schema, migration, truy van SQLite
+│   └── main.py     # Diem vao ung dung
+├── frontend/       # Giao dien web
+│   ├── index.html
+│   ├── css/
+│   ├── js/
+│   └── assets/
+├── data/           # Du lieu the gioi
+│   ├── canonical/  # Du lieu nguyen tac (tham chieu)
+│   ├── generated/  # Du lieu sinh boi AI/he thong
+│   └── templates/  # Mau du lieu
+├── models/         # Model AI local (GGUF)
+├── saves/          # Luu tro choi
+├── tests/          # Unit test va integration test
+├── docs/           # Tai liu kiem tra
+├── requirements.txt
+├── .env.example
+├── .gitignore
+├── README.md
+└── ARCHITECTURE.md
+```
+
+## Nguyen tac thiet ke
+1. The gioi phai hoat dong doc lap voi nguoi choi.
+2. Game Engine la nguon du lieu co thuan duy nhat (Source of Truth). AI chi phan tich, de xuat va dien giai.
+3. AI khong duoc truc tiep sua co so du lieu.
+4. Moi ket qua AI phai duoc kiem tra bang code truoc khi ap dung.
+5. Tat ca du lieu game duoc luu trong SQLite.
+6. Game phai hoat duoc khi khong co Internet. Cloud API chi la tu chon du phuong.
+7. Khong luu API key hoac du lieu nhan cam o frontend.
+8. Co schema version va migration khi thay doi cau truc co so du lieu.
+9. Co backup va phuc hoi save game.
+
+## Luong xu ly AI Game Master
+1. Nhan lenh nguoi choi.
+2. Phan tich y dinh.
+3. Truy xuat du lieu lien quan.
+4. Gui context den model.
+5. Nhan ket qua JSON.
+6. Validate du lieu.
+7. Game Engine kiem tra luat.
+8. Ap dung transaction.
+9. Ghi nhat ky.
+10. AI tao loi ke tu ket qua da xac nhan.
+11. Tra ket qua ve frontend.
