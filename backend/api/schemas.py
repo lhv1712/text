@@ -36,3 +36,47 @@ class CharacterResponse(BaseModel):
 class SaveRequest(BaseModel):
     model_config = ConfigDict(extra="ignore")
     name: str = "autosave"
+
+
+class TravelRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    player_id: int
+    to_location_id: int
+    vehicle: str = "walking"
+    condition: str = "normal"
+
+
+class TravelResponse(BaseModel):
+    from_: int
+    to: int
+    duration: int
+    vehicle: str
+    arrival_time: int
+    world_day: int
+
+    model_config = ConfigDict(populate_by_name=True)
+
+
+class LocationInfo(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+    location_type: str
+    x: int
+    y: int
+    region_id: int
+    owner_faction_id: int | None
+
+
+class RoadInfo(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    from_location_id: int
+    to_location_id: int
+    distance: int
+    road_type: str
+
+
+class MapData(BaseModel):
+    regions: list[dict]
+    locations: list[LocationInfo]
+    roads: list[RoadInfo]

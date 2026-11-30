@@ -338,3 +338,46 @@ class GameSave(Base, TimestampMixin):
     save_data: Mapped[str] = mapped_column(Text, nullable=False)
     world_day: Mapped[int | None] = mapped_column(Integer, nullable=True)
     world_time: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class Road(Base, TimestampMixin):
+    __tablename__ = "roads"
+    __table_args__ = (
+        UniqueConstraint("from_location_id", "to_location_id"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    from_location_id: Mapped[int] = mapped_column(
+        ForeignKey("locations.id"), nullable=False
+    )
+    to_location_id: Mapped[int] = mapped_column(
+        ForeignKey("locations.id"), nullable=False
+    )
+    distance: Mapped[int] = mapped_column(Integer, nullable=False)
+    road_type: Mapped[str] = mapped_column(String(20), nullable=False)
+
+    from_location: Mapped["Location"] = relationship(
+        "Location", foreign_keys="Road.from_location_id"
+    )
+    to_location: Mapped["Location"] = relationship(
+        "Location", foreign_keys="Road.to_location_id"
+    )
+
+
+class DiscoveredLocation(Base, TimestampMixin):
+    __tablename__ = "discovered_locations"
+    __table_args__ = (
+        UniqueConstraint("player_id", "location_id"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    player_id: Mapped[int] = mapped_column(
+        ForeignKey("player_profiles.id"), nullable=False
+    )
+    location_id: Mapped[int] = mapped_column(
+        ForeignKey("locations.id"), nullable=False
+    )
+    discovered_day: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    player: Mapped["PlayerProfile"] = relationship("PlayerProfile")
+    location: Mapped["Location"] = relationship("Location")
