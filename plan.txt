@@ -1,0 +1,740 @@
+# PROJECT IMPLEMENTATION PLAN
+# THIÊN HẠ KIÊU HÙNG – OPEN WORLD AI RPG
+
+**Phiên bản:** 1.0  
+**Loại dự án:** Single-player Web RPG / AI-powered Open World  
+**Kiến trúc:** Local-first  
+**AI Runtime:** llama.cpp + Vulkan  
+**AI Model:** Qwen2.5-3B-Instruct GGUF Q4_K_M  
+**Backend:** Python + FastAPI  
+**Frontend:** HTML + CSS + JavaScript  
+**Database:** SQLite  
+**Mục tiêu:** Game thế giới mở, nhân vật tự tạo xuyên không, tương tác bằng ngôn ngữ tự nhiên, NPC có trí nhớ và thế giới tự vận động.
+
+---
+
+## A. QUY TẮC CHUNG CHO CODING AGENT
+
+| ID | Quy tắc | Yêu cầu |
+|---|---|---|
+| RULE-01 | Triển khai từng module | Không viết toàn bộ dự án trong một lần |
+| RULE-02 | Kiến trúc module | Không viết logic game trực tiếp trong API endpoint |
+| RULE-03 | Database | Tất cả dữ liệu game phải được lưu trong SQLite |
+| RULE-04 | AI | AI không được trực tiếp sửa database |
+| RULE-05 | Validation | Mọi kết quả AI phải được kiểm tra bằng code |
+| RULE-06 | Local-first | Game phải hoạt động khi không có Internet |
+| RULE-07 | Cloud API | Chỉ là tùy chọn dự phòng |
+| RULE-08 | Model | Sử dụng một model local duy nhất |
+| RULE-09 | Context | Không gửi toàn bộ database vào prompt |
+| RULE-10 | Canonical data | Không tự bịa dữ kiện nguyên tác |
+| RULE-11 | Testing | Mỗi module phải có unit test |
+| RULE-12 | Documentation | Phải cập nhật tài liệu khi thay đổi kiến trúc |
+| RULE-13 | Migration | Không thay đổi schema mà không có migration |
+| RULE-14 | Security | Không để API key hoặc dữ liệu nhạy cảm ở frontend |
+| RULE-15 | Recovery | Có backup và phục hồi save game |
+
+**Nguyên tắc quan trọng:** Game Engine là nguồn dữ liệu có thẩm quyền duy nhất (Source of Truth). AI chỉ phân tích, đề xuất và diễn giải.
+
+---
+
+## B. PHASE 0 – KHỞI TẠO DỰ ÁN
+
+**Mục tiêu:** Tạo bộ khung phần mềm và quy chuẩn phát triển.
+
+| ID | Công việc | Chi tiết | Kết quả |
+|---|---|---|---|
+| P0-01 | Khởi tạo Git | Tạo repository và .gitignore | Git repository |
+| P0-02 | Backend | Khởi tạo Python project | FastAPI |
+| P0-03 | Frontend | Tạo HTML/CSS/JS | Web skeleton |
+| P0-04 | Configuration | Tạo config quản lý môi trường | config.py |
+| P0-05 | Logging | Thiết lập logging | logs/ |
+| P0-06 | Error handling | Chuẩn hóa lỗi API | Error middleware |
+| P0-07 | Environment | Tạo requirements.txt và .env.example | Dependencies |
+| P0-08 | Documentation | Viết kiến trúc dự án | ARCHITECTURE.md |
+
+**Cấu trúc thư mục yêu cầu:**
+
+```text
+thien-ha-kieu-hung/
+├── backend/
+│   ├── api/
+│   ├── core/
+│   ├── engine/
+│   ├── ai/
+│   ├── world/
+│   ├── quests/
+│   ├── systems/
+│   ├── database/
+│   └── main.py
+├── frontend/
+│   ├── index.html
+│   ├── css/
+│   ├── js/
+│   └── assets/
+├── data/
+│   ├── canonical/
+│   ├── generated/
+│   └── templates/
+├── models/
+├── saves/
+├── tests/
+├── docs/
+├── requirements.txt
+├── .env.example
+└── README.md
+```
+
+**Điều kiện nghiệm thu:**
+- Backend khởi động thành công.
+- Frontend truy cập được.
+- API `/health` trả về trạng thái hoạt động.
+- Không có lỗi import module.
+- Có hướng dẫn cài đặt và chạy dự án.
+
+---
+
+## C. PHASE 1 – DATABASE ARCHITECTURE
+
+**Mục tiêu:** Xây dựng cơ sở dữ liệu thống nhất cho toàn bộ game.
+
+| ID | Công việc | Bảng / thành phần | Độ ưu tiên |
+|---|---|---|---|
+| P1-01 | World database | world_regions | Critical |
+| P1-02 | Location database | locations | Critical |
+| P1-03 | Character database | characters | Critical |
+| P1-04 | Character attributes | character_attributes | High |
+| P1-05 | Faction database | factions | Critical |
+| P1-06 | Relationships | relationships | High |
+| P1-07 | Player profile | player_profiles | Critical |
+| P1-08 | Player inventory | player_inventory | High |
+| P1-09 | Player skills | player_skills | Medium |
+| P1-10 | Quest database | quests | Critical |
+| P1-11 | Quest instances | quest_instances | Critical |
+| P1-12 | Quest objectives | quest_objectives | High |
+| P1-13 | World events | world_events | Critical |
+| P1-14 | Timeline | timeline_events | Critical |
+| P1-15 | NPC memory | npc_memory | High |
+| P1-16 | Story logs | story_logs | High |
+| P1-17 | World state | world_state | Critical |
+| P1-18 | Game saves | game_saves | Critical |
+| P1-19 | Database migration | migrations | Critical |
+| P1-20 | Index optimization | SQLite indexes | High |
+
+**Yêu cầu kỹ thuật:**
+
+- Sử dụng SQLite.
+- Bật foreign key.
+- Sử dụng transaction cho các thao tác cập nhật nhiều bảng.
+- Dùng ID ổn định, không phụ thuộc tên hiển thị.
+- Dùng JSON cho thuộc tính mở rộng, không thay thế các quan hệ dữ liệu quan trọng.
+- Có created_at, updated_at cho dữ liệu cần theo dõi.
+- Có world_day hoặc world_time cho dữ liệu phụ thuộc thời gian.
+- Có schema version và migration.
+
+**Điều kiện nghiệm thu:**
+- Tạo được database mới.
+- Tạo và liên kết được nhân vật, địa điểm, thế lực.
+- Không tạo được dữ liệu tham chiếu không tồn tại.
+- Backup và restore thành công.
+- Migration chạy được trên database cũ.
+
+---
+
+## D. PHASE 2 – CHARACTER SYSTEM
+
+**Mục tiêu:** Người chơi tạo nhân vật xuyên không và phát triển tự do.
+
+| ID | Công việc | Chi tiết |
+|---|---|---|
+| P2-01 | Character creation | Tạo nhân vật |
+| P2-02 | Name system | Tên, họ, tên tự |
+| P2-03 | Background | Xuất thân |
+| P2-04 | Attributes | STR, INT, POL, CHA, LEAD, WIS, LUCK |
+| P2-05 | Vital stats | HP, stamina, morale |
+| P2-06 | Reputation | Danh tiếng và danh vọng |
+| P2-07 | Skills | Hệ thống kỹ năng |
+| P2-08 | Experience | Kinh nghiệm và cấp độ |
+| P2-09 | Equipment | Trang bị |
+| P2-10 | Character progression | Phát triển thuộc tính |
+| P2-11 | Character status | Sức khỏe, trạng thái |
+| P2-12 | Player save | Lưu tiến trình |
+
+**Xuất thân ban đầu:**
+
+| Xuất thân | Lợi thế | Hạn chế |
+|---|---|---|
+| Bình dân | Sinh tồn, tiếp xúc dân chúng | Ít tài sản |
+| Thư sinh | Học thức, văn chương | Võ lực thấp |
+| Quân nhân | Võ thuật, quân sự | Quan hệ ban đầu hạn chế |
+| Thương nhân | Kinh tế, giao thương | Thiếu uy tín chính trị |
+| Gia đình sa sút | Kiến thức xã hội, quan hệ cũ | Tài chính khó khăn |
+
+**Điều kiện nghiệm thu:**
+- Tạo được nhân vật.
+- Thuộc tính được khởi tạo đúng.
+- Không thể tự sửa thuộc tính bằng request frontend.
+- Lưu và tải lại nhân vật thành công.
+
+---
+
+## E. PHASE 3 – WORLD & MAP SYSTEM
+
+**Mục tiêu:** Xây dựng bản đồ thế giới có thể khám phá.
+
+| ID | Công việc | Chi tiết |
+|---|---|---|
+| P3-01 | Region system | Quản lý vùng |
+| P3-02 | Location system | Thành, thôn, huyện, phủ |
+| P3-03 | Location hierarchy | Quan hệ địa lý |
+| P3-04 | Map coordinates | Tọa độ bản đồ |
+| P3-05 | Road network | Mạng lưới đường |
+| P3-06 | Travel system | Di chuyển |
+| P3-07 | Travel duration | Tính thời gian |
+| P3-08 | Discovery | Khám phá địa điểm |
+| P3-09 | Location ownership | Quyền kiểm soát |
+| P3-10 | Location information | Thông tin địa điểm |
+| P3-11 | Map UI | Giao diện bản đồ |
+
+**Yêu cầu:**
+- Bản đồ sử dụng dữ liệu JSON hoặc SQLite.
+- Địa điểm phải có tọa độ.
+- Không cho phép di chuyển đến địa điểm không tồn tại.
+- Thời gian di chuyển phụ thuộc khoảng cách, phương tiện và điều kiện.
+- Địa điểm có thể thay đổi chủ sở hữu khi thế lực thay đổi.
+
+**Điều kiện nghiệm thu:**
+- Người chơi xem được bản đồ.
+- Di chuyển giữa các địa điểm.
+- Thời gian thế giới được cập nhật.
+- Không thể di chuyển xuyên qua các tuyến đường không hợp lệ.
+
+---
+
+## F. PHASE 4 – WORLD CLOCK & TIMELINE
+
+**Mục tiêu:** Tạo hệ thống thời gian và sự kiện thế giới.
+
+| ID | Công việc | Chi tiết |
+|---|---|---|
+| P4-01 | World clock | Đồng hồ thế giới |
+| P4-02 | Calendar | Ngày, tháng, năm |
+| P4-03 | Time advancement | Tiến thời gian |
+| P4-04 | Canonical timeline | Timeline tham chiếu |
+| P4-05 | Dynamic timeline | Timeline thực tế |
+| P4-06 | Event scheduler | Lập lịch sự kiện |
+| P4-07 | Event dependencies | Quan hệ sự kiện |
+| P4-08 | Event cancellation | Hủy sự kiện |
+| P4-09 | Event rescheduling | Dời lịch |
+| P4-10 | Event history | Lịch sử sự kiện |
+| P4-11 | Timeline UI | Hiển thị lịch sử |
+
+**Quy tắc:**
+
+- Sự kiện nguyên tác là dữ liệu tham chiếu.
+- Sự kiện thực tế được lưu độc lập.
+- Khi người chơi thay đổi một sự kiện, các sự kiện phụ thuộc phải được đánh giá lại.
+- Không tự động khôi phục sự kiện gốc sau khi lịch sử đã thay đổi.
+- Sự kiện quan trọng phải có nguồn dữ liệu và trạng thái xác minh.
+
+**Điều kiện nghiệm thu:**
+- Thời gian không bị lùi ngoài thao tác rollback có kiểm soát.
+- Sự kiện đến hạn được xử lý đúng.
+- Không xử lý trùng một sự kiện.
+- Lịch sử thay đổi được lưu.
+
+---
+
+## G. PHASE 5 – LOCAL AI RUNTIME
+
+**Mục tiêu:** Tích hợp model local duy nhất.
+
+| ID | Công việc | Chi tiết |
+|---|---|---|
+| P5-01 | llama.cpp | Cài đặt runtime |
+| P5-02 | Vulkan backend | Nhận diện RX 580 |
+| P5-03 | GGUF model | Tích hợp Qwen2.5-3B |
+| P5-04 | Model configuration | Quản lý tham số |
+| P5-05 | Local API | Tạo inference API |
+| P5-06 | Streaming | Hỗ trợ stream output |
+| P5-07 | Timeout | Xử lý timeout |
+| P5-08 | JSON output | Structured output |
+| P5-09 | Prompt templates | Quản lý prompt |
+| P5-10 | Inference logging | Theo dõi thời gian |
+| P5-11 | Performance benchmark | Đo token/s |
+| P5-12 | Runtime recovery | Tự khởi động lại khi lỗi |
+
+**Cấu hình khởi đầu:**
+
+| Tham số | Giá trị |
+|---|---|
+| Model | Qwen2.5-3B-Instruct |
+| Quantization | Q4_K_M |
+| Backend | Vulkan |
+| Context | 4096 |
+| GPU layers | Thử 99, giảm khi thiếu VRAM |
+| CPU threads | 4 |
+| Thinking | Không áp dụng |
+| Max output | 256–512 tokens |
+
+**Điều kiện nghiệm thu:**
+- Model load được.
+- API trả về kết quả.
+- Có thể sinh JSON.
+- Có thể stream nội dung.
+- Đo được tốc độ inference.
+- Có cơ chế fallback khi model không hoạt động.
+
+---
+
+## H. PHASE 6 – AI GAME MASTER
+
+**Mục tiêu:** Cho phép người chơi tương tác bằng ngôn ngữ tự nhiên.
+
+| ID | Công việc | Chức năng |
+|---|---|---|
+| P6-01 | Intent parser | Phân tích ý định |
+| P6-02 | Action parser | Xác định hành động |
+| P6-03 | Context builder | Chuẩn bị bối cảnh |
+| P6-04 | Game master prompt | Prompt điều khiển |
+| P6-05 | Decision proposal | Đề xuất kết quả |
+| P6-06 | JSON validator | Kiểm tra JSON |
+| P6-07 | Action validator | Kiểm tra hành động |
+| P6-08 | Rules integration | Kết nối Game Engine |
+| P6-09 | Story narrator | Sinh lời kể |
+| P6-10 | Choice generator | Tạo lựa chọn |
+| P6-11 | Conversation history | Quản lý hội thoại |
+| P6-12 | AI fallback | Xử lý khi AI lỗi |
+
+**Luồng bắt buộc:**
+
+1. Nhận câu lệnh người chơi.
+2. Phân tích ý định.
+3. Truy xuất dữ liệu liên quan.
+4. Gửi context đến model.
+5. Nhận kết quả JSON.
+6. Validate dữ liệu.
+7. Game Engine kiểm tra luật.
+8. Áp dụng transaction.
+9. Ghi nhật ký.
+10. AI tạo lời kể từ kết quả đã xác nhận.
+11. Trả kết quả về frontend.
+
+**Điều kiện nghiệm thu:**
+- Hiểu được câu lệnh tự do.
+- Không tự ý sửa dữ liệu game.
+- Không bỏ qua điều kiện hành động.
+- Không thực thi JSON không hợp lệ.
+- Có thể tiếp tục chơi khi AI lỗi bằng sự kiện fallback.
+
+---
+
+## I. PHASE 7 – NPC & MEMORY SYSTEM
+
+**Mục tiêu:** NPC có tính cách, mục tiêu và trí nhớ.
+
+| ID | Công việc | Chi tiết |
+|---|---|---|
+| P7-01 | NPC profile | Hồ sơ NPC |
+| P7-02 | Personality | Tính cách |
+| P7-03 | NPC attributes | Thuộc tính |
+| P7-04 | NPC goals | Mục tiêu |
+| P7-05 | NPC schedule | Lịch hoạt động |
+| P7-06 | Relationship | Quan hệ |
+| P7-07 | Short-term memory | Trí nhớ ngắn hạn |
+| P7-08 | Long-term memory | Trí nhớ dài hạn |
+| P7-09 | Memory importance | Độ quan trọng |
+| P7-10 | Memory retrieval | Truy xuất ký ức |
+| P7-11 | NPC dialogue | Hội thoại |
+| P7-12 | NPC action | Hành động độc lập |
+
+**Yêu cầu:**
+- NPC có mục tiêu riêng.
+- NPC phản ứng dựa trên quan hệ.
+- NPC nhớ sự kiện quan trọng.
+- NPC có thể thay đổi thái độ.
+- NPC không biết những thông tin chưa được tiếp cận.
+- Ký ức phải có nguồn gốc và thời gian.
+
+**Điều kiện nghiệm thu:**
+- NPC nhớ được sự kiện quan trọng.
+- Quan hệ thay đổi đúng.
+- NPC không tự biết thông tin ngoài phạm vi nhận thức.
+- Hội thoại phù hợp tính cách.
+
+---
+
+## J. PHASE 8 – QUEST ENGINE
+
+**Mục tiêu:** Nhiệm vụ cố định và nhiệm vụ động.
+
+| ID | Công việc | Chi tiết |
+|---|---|---|
+| P8-01 | Quest definition | Định nghĩa nhiệm vụ |
+| P8-02 | Quest instance | Tạo phiên nhiệm vụ |
+| P8-03 | Objective system | Mục tiêu |
+| P8-04 | Prerequisites | Điều kiện mở |
+| P8-05 | Progress tracking | Tiến độ |
+| P8-06 | Reward system | Phần thưởng |
+| P8-07 | Failure conditions | Điều kiện thất bại |
+| P8-08 | Quest branching | Nhánh nhiệm vụ |
+| P8-09 | Quest generator | AI sinh nhiệm vụ |
+| P8-10 | Quest validator | Kiểm tra nhiệm vụ |
+| P8-11 | Quest UI | Giao diện nhiệm vụ |
+
+**Các nhóm nhiệm vụ:**
+- Main Story
+- Character Quest
+- Faction Quest
+- Dynamic Quest
+- Personal Quest
+- Exploration Quest
+
+**Điều kiện nghiệm thu:**
+- Nhận, hoàn thành, thất bại nhiệm vụ.
+- Nhiệm vụ có nhiều hướng giải quyết.
+- Nhiệm vụ có điều kiện thời gian.
+- Phần thưởng được kiểm tra bằng code.
+- Không tạo nhiệm vụ trùng lặp vô lý.
+
+---
+
+## K. PHASE 9 – FACTION & POLITICS
+
+**Mục tiêu:** Xây dựng thế lực và quan hệ chính trị.
+
+| ID | Công việc | Chi tiết |
+|---|---|---|
+| P9-01 | Faction profile | Hồ sơ thế lực |
+| P9-02 | Faction hierarchy | Cơ cấu tổ chức |
+| P9-03 | Faction leader | Lãnh đạo |
+| P9-04 | Territory control | Kiểm soát lãnh thổ |
+| P9-05 | Faction relations | Quan hệ thế lực |
+| P9-06 | Alliance | Liên minh |
+| P9-07 | Hostility | Đối địch |
+| P9-08 | Diplomacy | Ngoại giao |
+| P9-09 | Recruitment | Chiêu mộ |
+| P9-10 | Reputation | Danh tiếng |
+| P9-11 | Political events | Biến động chính trị |
+
+**Điều kiện nghiệm thu:**
+- Tạo và quản lý thế lực.
+- Có thể gia nhập hoặc rời thế lực.
+- Quan hệ giữa các thế lực thay đổi.
+- Có thể phát sinh liên minh và xung đột.
+- Kiểm soát lãnh thổ được lưu chính xác.
+
+---
+
+## L. PHASE 10 – ECONOMY & INVENTORY
+
+**Mục tiêu:** Tạo nền kinh tế và hệ thống tài sản.
+
+| ID | Công việc | Chi tiết |
+|---|---|---|
+| P10-01 | Currency | Tiền tệ |
+| P10-02 | Inventory | Túi đồ |
+| P10-03 | Item database | Vật phẩm |
+| P10-04 | Equipment | Trang bị |
+| P10-05 | Trading | Mua bán |
+| P10-06 | Market price | Giá cả |
+| P10-07 | Food supply | Lương thực |
+| P10-08 | Property | Nhà cửa, đất đai |
+| P10-09 | Business | Kinh doanh |
+| P10-10 | Tax system | Thuế |
+| P10-11 | Treasury | Kho bạc |
+
+**Điều kiện nghiệm thu:**
+- Không thể mua vượt số tiền hiện có.
+- Không thể bán vật phẩm không sở hữu.
+- Mọi giao dịch phải có transaction.
+- Giá cả có thể thay đổi theo thị trường.
+
+---
+
+## M. PHASE 11 – COMBAT & MILITARY
+
+**Mục tiêu:** Xây dựng chiến đấu cá nhân và chiến tranh quy mô lớn.
+
+| ID | Công việc | Chi tiết |
+|---|---|---|
+| P11-01 | Combat rules | Luật chiến đấu |
+| P11-02 | Damage calculation | Tính sát thương |
+| P11-03 | Skill system | Kỹ năng chiến đấu |
+| P11-04 | Equipment effects | Hiệu ứng trang bị |
+| P11-05 | Army database | Quân đội |
+| P11-06 | Troop types | Loại binh chủng |
+| P11-07 | Army command | Chỉ huy |
+| P11-08 | Morale | Sĩ khí |
+| P11-09 | Siege system | Công thành |
+| P11-10 | Battle simulation | Mô phỏng chiến trận |
+| P11-11 | Casualties | Thương vong |
+| P11-12 | Military campaign | Chiến dịch |
+
+**Nguyên tắc:**
+- Công thức chiến đấu do code xử lý.
+- AI đề xuất chiến thuật.
+- Engine tính toán kết quả.
+- Kết quả được kể lại bởi AI.
+
+---
+
+## N. PHASE 12 – WORLD SIMULATOR
+
+**Mục tiêu:** Thế giới vận hành độc lập với người chơi.
+
+| ID | Công việc | Chi tiết |
+|---|---|---|
+| P12-01 | NPC simulation | Mô phỏng NPC |
+| P12-02 | Faction simulation | Mô phỏng thế lực |
+| P12-03 | Political simulation | Chính trị |
+| P12-04 | Military simulation | Quân sự |
+| P12-05 | Economic simulation | Kinh tế |
+| P12-06 | Population | Dân số |
+| P12-07 | Territory changes | Biến động lãnh thổ |
+| P12-08 | Event generation | Phát sinh sự kiện |
+| P12-09 | Event scheduler | Lịch sự kiện |
+| P12-10 | World consistency | Kiểm tra nhất quán |
+
+**Yêu cầu:**
+- Mô phỏng theo ngày hoặc sự kiện.
+- Không gọi AI cho từng NPC.
+- Sử dụng quy tắc xác định cho những hoạt động phổ biến.
+- AI chỉ tham gia vào các tình huống quan trọng.
+- Không tạo vòng lặp sự kiện vô hạn.
+
+---
+
+## O. PHASE 13 – FRONTEND & USER INTERFACE
+
+**Mục tiêu:** Giao diện RPG trực quan.
+
+| ID | Thành phần | Chức năng |
+|---|---|---|
+| P13-01 | Main menu | Menu chính |
+| P13-02 | Character creation | Tạo nhân vật |
+| P13-03 | Game dashboard | Màn hình chính |
+| P13-04 | World map | Bản đồ |
+| P13-05 | Character panel | Thông tin nhân vật |
+| P13-06 | Inventory panel | Túi đồ |
+| P13-07 | Quest panel | Nhiệm vụ |
+| P13-08 | NPC panel | Nhân vật |
+| P13-09 | Faction panel | Thế lực |
+| P13-10 | Timeline panel | Thời gian |
+| P13-11 | Story window | Khung kể chuyện |
+| P13-12 | Action input | Nhập hành động |
+| P13-13 | Choice buttons | Lựa chọn nhanh |
+| P13-14 | Journal | Nhật ký |
+| P13-15 | Settings | Cấu hình |
+
+**Yêu cầu UX:**
+- Giao diện phù hợp game lịch sử Trung Hoa.
+- Có thể chơi trên desktop và mobile.
+- Không cần reload toàn bộ trang khi hành động.
+- Có trạng thái loading khi AI suy luận.
+- Hiển thị thời gian phản hồi.
+- Cho phép lưu và tải game.
+
+---
+
+## P. PHASE 14 – SAVE/LOAD & TESTING
+
+**Mục tiêu:** Đảm bảo dữ liệu không bị mất hoặc sai lệch.
+
+| ID | Công việc | Kiểm thử |
+|---|---|---|
+| P14-01 | Save system | Lưu game |
+| P14-02 | Load system | Tải game |
+| P14-03 | Backup | Sao lưu |
+| P14-04 | Restore | Phục hồi |
+| P14-05 | Unit tests | Kiểm thử module |
+| P14-06 | Integration tests | Kiểm thử tích hợp |
+| P14-07 | AI output tests | Kiểm tra JSON |
+| P14-08 | State consistency | Kiểm tra dữ liệu |
+| P14-09 | Timeline tests | Kiểm tra sự kiện |
+| P14-10 | Quest tests | Kiểm tra nhiệm vụ |
+| P14-11 | Regression tests | Kiểm tra hồi quy |
+| P14-12 | Recovery tests | Kiểm tra lỗi và khôi phục |
+
+**Test case bắt buộc:**
+1. Người chơi không thể tự tạo tiền.
+2. NPC không thể xuất hiện ở hai địa điểm cùng lúc.
+3. Một sự kiện không thể xử lý hai lần.
+4. Nhiệm vụ không thể nhận thưởng nhiều lần.
+5. AI không thể tạo vật phẩm chưa tồn tại mà không qua quy trình đăng ký.
+6. Save/load phải giữ nguyên trạng thái thế giới.
+7. AI timeout không làm hỏng game.
+8. Hai hành động đồng thời không làm sai dữ liệu.
+9. Rollback không làm mất nhật ký lịch sử.
+10. Game vẫn hoạt động khi mất Internet.
+
+---
+
+## Q. PHASE 15 – OPTIMIZATION & RELEASE
+
+| ID | Công việc | Chi tiết |
+|---|---|---|
+| P15-01 | Backend optimization | Tối ưu truy vấn |
+| P15-02 | Database optimization | Index, transaction |
+| P15-03 | AI prompt optimization | Giảm context |
+| P15-04 | AI inference optimization | Vulkan, layer offload |
+| P15-05 | Memory optimization | RAM/VRAM |
+| P15-06 | Frontend optimization | Giảm tải giao diện |
+| P15-07 | Error recovery | Phục hồi runtime |
+| P15-08 | Local deployment | Chạy local |
+| P15-09 | Documentation | Hướng dẫn |
+| P15-10 | Release | Đóng gói bản chơi thử |
+
+**Mục tiêu hiệu năng ban đầu:**
+- API game thông thường: dưới 200 ms trong điều kiện local bình thường.
+- Không gọi AI: không phải chờ model.
+- AI: đo và ghi nhận token/s, thời gian chờ và thời gian sinh.
+- Không tăng RAM vô hạn theo thời gian chơi.
+- Không để một NPC có lịch sử hội thoại vô hạn trong context.
+
+Các con số hiệu năng là mục tiêu kiểm thử, không phải cam kết phần cứng sẽ đạt được.
+
+---
+
+# 3. THỨ TỰ TRIỂN KHAI MVP
+
+Không cần hoàn thành cả 16 phase mới có thể chơi.
+
+| Sprint | Module | Phạm vi | Kết quả |
+|---|---|---|---|
+| Sprint 1 | P0 + P1 | Project + Database | Backend và database |
+| Sprint 2 | P2 | Character | Tạo nhân vật |
+| Sprint 3 | P3 | World & Map | Bản đồ và di chuyển |
+| Sprint 4 | P5 | AI Runtime | Qwen local |
+| Sprint 5 | P6 | Game Master | Nhập hành động tự do |
+| Sprint 6 | P7 | NPC | NPC có trí nhớ |
+| Sprint 7 | P4 + P8 | Timeline + Quest | Nhiệm vụ và thời gian |
+| Sprint 8 | P13 + P14 | UI + Testing | MVP chơi thử |
+
+**MVP phải có thể chơi được sau Sprint 8.**
+
+Các hệ thống chiến tranh, kinh tế và chính trị mở rộng triển khai ở giai đoạn tiếp theo.
+
+---
+
+# 4. AGENT EXECUTION PROTOCOL
+
+## Cách agent phải làm việc
+
+Mỗi lần nhận một task:
+
+1. Đọc README.md.
+2. Đọc ARCHITECTURE.md.
+3. Đọc tài liệu module liên quan.
+4. Kiểm tra cấu trúc code hiện tại.
+5. Xác định dependencies.
+6. Lập kế hoạch thay đổi.
+7. Triển khai code.
+8. Chạy test.
+9. Sửa lỗi.
+10. Cập nhật documentation.
+11. Báo cáo kết quả.
+
+## Không được phép
+
+- Viết lại toàn bộ project khi chỉ cần sửa một module.
+- Tự ý thay đổi API contract.
+- Xóa dữ liệu cũ.
+- Tạo dữ liệu nguyên tác không có nguồn.
+- Cho AI ghi trực tiếp database.
+- Bỏ qua test khi triển khai xong.
+- Tạo nhiều phiên bản trùng chức năng.
+- Hardcode đường dẫn tuyệt đối trên máy phát triển.
+
+## Định dạng báo cáo sau mỗi task
+
+```text
+TASK ID:
+TASK NAME:
+
+STATUS:
+[ ] Not Started
+[ ] In Progress
+[ ] Completed
+[ ] Blocked
+
+FILES CREATED:
+- ...
+
+FILES MODIFIED:
+- ...
+
+IMPLEMENTED:
+- ...
+
+TESTS:
+- Passed:
+- Failed:
+
+KNOWN ISSUES:
+- ...
+
+DEPENDENCIES:
+- ...
+
+NEXT TASK:
+- ...
+```
+
+---
+
+# 5. DOCUMENTATION AGENT PHẢI DUY TRÌ
+
+| File | Nội dung |
+|---|---|
+| README.md | Cài đặt và chạy game |
+| ARCHITECTURE.md | Kiến trúc tổng thể |
+| DATABASE_SCHEMA.md | Database |
+| API_SPEC.md | API contract |
+| AI_DESIGN.md | AI Game Master |
+| PROMPT_DESIGN.md | System prompt |
+| GAME_RULES.md | Luật game |
+| WORLD_DESIGN.md | Thế giới |
+| TIMELINE_DESIGN.md | Timeline |
+| QUEST_DESIGN.md | Quest system |
+| TEST_PLAN.md | Kiểm thử |
+| CHANGELOG.md | Lịch sử thay đổi |
+| TASKS.md | Trạng thái công việc |
+
+---
+
+# 6. DEFINITION OF DONE – TIÊU CHUẨN HOÀN THÀNH
+
+Một task chỉ được đánh dấu COMPLETED khi:
+
+- Code đã được triển khai.
+- Không có lỗi cú pháp.
+- Unit test đạt.
+- Integration test liên quan đạt.
+- API contract được cập nhật nếu có thay đổi.
+- Database migration được kiểm tra nếu có thay đổi schema.
+- Documentation được cập nhật.
+- Không phá vỡ module khác.
+- Có báo cáo kết quả.
+
+Không được đánh dấu hoàn thành chỉ vì code đã được viết.
+
+---
+
+# 7. NGUYÊN TẮC THIẾT KẾ GAME
+
+1. Thế giới phải vận hành độc lập với người chơi.
+2. Người chơi có quyền lựa chọn con đường phát triển.
+3. NPC phải có mục tiêu và ký ức.
+4. Các thế lực phải có lợi ích và xung đột.
+5. Timeline có thể thay đổi.
+6. Nhiệm vụ có nhiều hướng giải quyết.
+7. AI không được quyết định thay Game Engine.
+8. Không phụ thuộc API trả phí.
+9. Game phải chơi được offline.
+10. Dữ liệu nguyên tác và dữ liệu sáng tạo phải được phân biệt.
+
+**MỤC TIÊU CUỐI CÙNG:**
+
+Xây dựng một game RPG thế giới mở, trong đó người chơi xuyên không vào thế giới Thiên Hạ Kiêu Hùng, có thể tự do phát triển nhân vật, kết giao với nhân vật trong truyện, tham gia hoặc thay đổi các sự kiện, xây dựng thế lực và tạo ra một dòng lịch sử riêng.
+
+Game phải vận hành bằng Game Engine local, sử dụng một model AI local để xử lý tương tác và kể chuyện, không phụ thuộc Cloud API để chơi bình thường.

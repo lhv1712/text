@@ -1,0 +1,94 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Thumbs
+Thumbs.db
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Saves
+saves/*.sav
+saves/*.json
+
+# Models (large GGUF files)
+models/*.gguf
+models/*.bin
+
+# Frontend
+frontend/assets/*.png
+frontend/assets/*.jpg
+frontend/assets/*.jpeg
+frontend/assets/*.gif
+frontend/assets/*.svg
+frontend/assets/*.webp
+frontend/assets/*.ico
+frontend/assets/*.mp3
+frontend/assets/*.wav
+frontend/assets/*.ogg
+frontend/assets/*.ttf
+frontend/assets/*.woff
+frontend/assets/*.woff2
+
+# Data generated
+data/generated/*
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+
+# Misc
+*.tmp
+*.bak
+.cache/
+node_modules/
