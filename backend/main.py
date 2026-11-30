@@ -2,9 +2,11 @@ from fastapi import FastAPI
 from backend.core.config import settings
 from backend.core.logging import logger
 from backend.core.error import error_handler, AppError
+from backend.api.characters import router as characters_router
 
 app = FastAPI(title="Thien Ha Kieu Hung", version="0.1.0")
 app.middleware("http")(error_handler)
+app.include_router(characters_router)
 
 
 @app.get("/health")

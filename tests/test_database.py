@@ -1,3 +1,5 @@
+import uuid
+
 import pytest
 from sqlalchemy import inspect, text
 from sqlalchemy.exc import IntegrityError
@@ -58,12 +60,13 @@ def test_foreign_key_enforcement(db):
 
 
 def test_linked_insert_chain(db):
-    region = WorldRegion(name="Test Region", description="A test region")
+    unique = uuid.uuid4().hex[:8]
+    region = WorldRegion(name=f"Test Region {unique}", description="A test region")
     db.add(region)
     db.flush()
 
     location = Location(
-        name="Test City",
+        name=f"Test City {unique}",
         region_id=region.id,
         location_type="city",
         x=10,
@@ -73,7 +76,7 @@ def test_linked_insert_chain(db):
     db.flush()
 
     character = Character(
-        name="Test Hero",
+        name=f"Test Hero {unique}",
         character_type="player",
         location_id=location.id,
     )

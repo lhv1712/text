@@ -88,6 +88,16 @@ class Character(Base, TimestampMixin):
         ForeignKey("factions.id"), nullable=True
     )
     is_alive: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    background: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    hp: Mapped[int] = mapped_column(Integer, default=100, nullable=False)
+    max_hp: Mapped[int] = mapped_column(Integer, default=100, nullable=False)
+    stamina: Mapped[int] = mapped_column(Integer, default=100, nullable=False)
+    max_stamina: Mapped[int] = mapped_column(Integer, default=100, nullable=False)
+    morale: Mapped[int] = mapped_column(Integer, default=100, nullable=False)
+    max_morale: Mapped[int] = mapped_column(Integer, default=100, nullable=False)
+    level: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    experience: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    reputation: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     world_day: Mapped[int | None] = mapped_column(Integer, nullable=True)
     world_time: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
@@ -173,6 +183,7 @@ class PlayerInventory(Base, TimestampMixin):
     item_name: Mapped[str] = mapped_column(String(255), nullable=False)
     quantity: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     item_type: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    is_equipped: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     player: Mapped["PlayerProfile"] = relationship("PlayerProfile")
 
