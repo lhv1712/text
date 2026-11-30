@@ -80,3 +80,24 @@ class MapData(BaseModel):
     regions: list[dict]
     locations: list[LocationInfo]
     roads: list[RoadInfo]
+
+
+class GenerateRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    prompt: str
+    max_tokens: int = 256
+
+
+class GenerateResponse(BaseModel):
+    text: str
+    tokens: int
+    duration_ms: int
+    tokens_per_sec: float
+    runtime: str
+
+
+class JsonGenerateResponse(BaseModel):
+    json: dict | None
+    text: str
+    duration_ms: int
+    runtime: str
