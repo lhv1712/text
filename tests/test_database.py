@@ -1,0 +1,103 @@
+import pytest
+from sqlalchemy import inspect, text
+from sqlalchemy.exc import IntegrityError
+
+from backend.database.connection import SessionLocal, engine
+from backend.database.models import (
+    Character,
+    CharacterAttribute,
+    Faction,
+    Location,
+    WorldRegion,
+)
+
+
+@pytest.fixture()
+def db():
+    session = SessionLocal()
+    yield session
+    session.rollback()
+    session.close()
+
+
+def test_all_tables_exist():
+    inspector = inspect(engine)
+    tables = set(inspector.get_table_names())
+    expected = {
+        "world_regions",
+        "locations",
+        "characters",
+        "character_attributes",
+        "factions",
+        "relationships",
+        "player_profiles",
+        "player_inventory",
+        "player_skills",
+        "quests",
+        "quest_instances",
+        "quest_objectives",
+        "world_events",
+        "timeline_events",
+        "npc_memory",
+        "story_logs",
+        "world_state",
+        "game_saves",
+    }
+    assert expected.issubset(tables), f"Missing tables: {expected - tables}"
+
+
+def test_foreign_key_enforcement(db):
+    with pytest.raises(IntegrityError):
+        char = Character(
+            name="Ghost",
+            character_type="npc",
+            location_id=99999,
+        )
+        db.add(char)
+        db.commit()
+
+
+def test_linked_insert_chain(db):
+    region = WorldRegion(name="Test Region", description="A test region")
+    db.add(region)
+    db.flush()
+
+    location = Location(
+        name="Test City",
+        region_id=region.id,
+        location_type="city",
+        x=10,
+        y=20,
+    )
+    db.add(location)
+    db.flush()
+
+    character = Character(
+        name="Test Hero",
+        character_type="player",
+        location_id=location.id,
+    )
+    db.add(character)
+    db.flush()
+
+    attr = CharacterAttribute(
+        character_id=character.id,
+        attribute_name="STR",
+        value=15,
+    )
+    db.add(attr)
+    db.commit()
+
+    assert region.id is not None
+    assert location.id is not None
+    assert character.id is not None
+    assert attr.id is not None
+    assert attr.value == 15
+
+    db.rollback()
+
+
+def test_foreign_key_pragma_enabled():
+    with engine.connect() as conn:
+        result = conn.execute(text("PRAGMA foreign_keys")).scalar()
+        assert result == 1, "Foreign key enforcement is not enabled"
