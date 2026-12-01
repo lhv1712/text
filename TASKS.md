@@ -1,0 +1,42 @@
+# TASKS
+
+## Phase 0 – Project Init
+- P0-01..P0-08: Completed
+
+## Phase 1 – Database
+- P1-01..P1-20: Completed
+
+## Phase 2 – Character System
+- P2-01..P2-12: Completed
+
+## Phase 3 – World & Map
+- P3-01..P3-11: Completed
+
+## Phase 4 – World Clock & Timeline
+- P4-01..P4-11: Pending
+
+## Phase 5 – Local AI Runtime
+- P5-01..P5-12: Completed
+
+## Phase 6 – AI Game Master
+- P6-01..P6-12: Pending
+
+## Phase 7 – NPC & Memory System
+- P7-01 NPC profile: Completed
+- P7-02 Personality: Completed
+- P7-03 NPC attributes: Completed (shared character_attributes)
+- P7-04 NPC goals: Completed
+- P7-05 NPC schedule: Completed
+- P7-06 Relationship: Completed
+- P7-07 Short-term memory: Completed
+- P7-08 Long-term memory: Completed
+- P7-09 Memory importance: Completed
+- P7-10 Memory retrieval: Completed
+- P7-11 NPC dialogue: Completed
+- P7-12 NPC action: Completed
+
+## Phase 8 – Quest Engine
+- P8-01..P8-11: Pending
+
+## Phase 9-15
+- Pending

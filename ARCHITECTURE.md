@@ -66,3 +66,14 @@ text-v2/
 9. Ghi nhat ky.
 10. AI tao loi ke tu ket qua da xac nhan.
 11. Tra ket qua ve frontend.
+
+## He thong NPC & Tri nho (Phase 7)
+- `npc_profiles`: personality (JSON trait->score), summary, current_goal_id.
+- `npc_goals`: muc tieu rieng cua NPC (goal_type, priority, status).
+- `npc_schedules`: lich hoat dong theo gio (start_hour, end_hour, location_id, activity, day_of_week).
+- `npc_memory`: tri nho ngan/dai han (`memory_type` short|long), `importance`, `location_id`, `participant_ids`, `decay_at_day`, `promoted`.
+- Vong doi tri nho: ghi moi -> short-term; importance cao hoac lap lai -> promote sang long-term; short-term thap quan trong het han -> prune.
+- Nhan thuc (perception): NPC chi ghi nho su kien khi cung dia diem (location co-presence) hoac la nguoi tham gia truc tiep. `retrieve_memories` chi tra ve nhung gi NPC da chung kien.
+- Hoi thoai: AI sinh JSON (`reply`, `reveals`, `attitude_delta`); code validate `reveals` thuoc tap ky uc da lay, clamp `attitude_delta`, ap dung quan he; fallback template khi AI loi (RULE-06).
+- Hanh dong doc lap (P7-12): quy tac xac dinh theo lich/muc tieu, khong goi AI.
+- Quan he/thai do: bang `relationships` (type `attitude`), bien do [-100, 100].

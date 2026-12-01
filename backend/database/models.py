@@ -289,7 +289,11 @@ class TimelineEvent(Base, TimestampMixin):
 
 class NpcMemory(Base, TimestampMixin):
     __tablename__ = "npc_memory"
-    __table_args__ = (Index("ix_npc_memory_npc_id", "npc_id"),)
+    __table_args__ = (
+        Index("ix_npc_memory_npc_id", "npc_id"),
+        Index("ix_npc_memory_npc_id_type", "npc_id", "memory_type"),
+        Index("ix_npc_memory_npc_id_importance", "npc_id", "importance"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     npc_id: Mapped[int] = mapped_column(ForeignKey("characters.id"), nullable=False)
@@ -300,9 +304,71 @@ class NpcMemory(Base, TimestampMixin):
     source_event_id: Mapped[int | None] = mapped_column(
         ForeignKey("world_events.id"), nullable=True
     )
+    memory_type: Mapped[str] = mapped_column(
+        String(10), default="short", nullable=False
+    )
+    location_id: Mapped[int | None] = mapped_column(
+        ForeignKey("locations.id"), nullable=True
+    )
+    participant_ids: Mapped[str | None] = mapped_column(Text, nullable=True)
+    decay_at_day: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    promoted: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     npc: Mapped["Character"] = relationship("Character")
     source_event: Mapped["WorldEvent | None"] = relationship("WorldEvent")
+    location: Mapped["Location | None"] = relationship("Location")
+
+
+class NpcProfile(Base, TimestampMixin):
+    __tablename__ = "npc_profiles"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    npc_id: Mapped[int] = mapped_column(
+        ForeignKey("characters.id"), nullable=False, unique=True
+    )
+    personality: Mapped[str | None] = mapped_column(Text, nullable=True)
+    summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    current_goal_id: Mapped[int | None] = mapped_column(
+        ForeignKey("npc_goals.id"), nullable=True
+    )
+
+    npc: Mapped["Character"] = relationship("Character")
+    current_goal: Mapped["NpcGoal | None"] = relationship(
+        "NpcGoal", foreign_keys="NpcProfile.current_goal_id"
+    )
+
+
+class NpcGoal(Base, TimestampMixin):
+    __tablename__ = "npc_goals"
+    __table_args__ = (Index("ix_npc_goals_npc_id", "npc_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    npc_id: Mapped[int] = mapped_column(ForeignKey("characters.id"), nullable=False)
+    goal_text: Mapped[str] = mapped_column(Text, nullable=False)
+    goal_type: Mapped[str] = mapped_column(String(50), nullable=False)
+    priority: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default="active", nullable=False)
+    world_day_created: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+    npc: Mapped["Character"] = relationship("Character")
+
+
+class NpcSchedule(Base, TimestampMixin):
+    __tablename__ = "npc_schedules"
+    __table_args__ = (Index("ix_npc_schedules_npc_id", "npc_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    npc_id: Mapped[int] = mapped_column(ForeignKey("characters.id"), nullable=False)
+    location_id: Mapped[int] = mapped_column(
+        ForeignKey("locations.id"), nullable=False
+    )
+    start_hour: Mapped[int] = mapped_column(Integer, nullable=False)
+    end_hour: Mapped[int] = mapped_column(Integer, nullable=False)
+    activity: Mapped[str] = mapped_column(String(255), nullable=False)
+    day_of_week: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+    npc: Mapped["Character"] = relationship("Character")
+    location: Mapped["Location"] = relationship("Location")
 
 
 class StoryLog(Base, TimestampMixin):

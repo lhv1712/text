@@ -28,8 +28,14 @@ def generate(prompt: str, max_tokens: int = 256) -> dict:
 
 
 def generate_json(prompt: str, max_tokens: int = 256) -> dict:
+    return generate_json_with_system(SYSTEM_PROMPT, prompt, max_tokens)
+
+
+def generate_json_with_system(
+    system: str, prompt: str, max_tokens: int = 256
+) -> dict:
     runtime: BaseRuntime = get_runtime()
-    full = build_prompt(SYSTEM_PROMPT, prompt + JSON_INSTRUCTION)
+    full = build_prompt(system, prompt + JSON_INSTRUCTION)
     start = time.perf_counter()
     text = runtime.generate(full, max_tokens)
     duration_ms = int((time.perf_counter() - start) * 1000)

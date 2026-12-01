@@ -101,3 +101,86 @@ class JsonGenerateResponse(BaseModel):
     text: str
     duration_ms: int
     runtime: str
+
+
+class NpcProfileCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    personality: dict[str, int] | None = None
+    summary: str | None = None
+
+
+class NpcProfileResponse(BaseModel):
+    id: int
+    npc_id: int
+    personality: dict
+    summary: str | None
+    current_goal_id: int | None
+
+
+class NpcGoalCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    goal_text: str
+    goal_type: str
+    priority: int = 1
+    world_day: int | None = None
+
+
+class NpcGoalResponse(BaseModel):
+    id: int
+    npc_id: int
+    goal_text: str
+    goal_type: str
+    priority: int
+    status: str
+    world_day_created: int | None
+
+
+class NpcScheduleCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    location_id: int
+    start_hour: int
+    end_hour: int
+    activity: str
+    day_of_week: int | None = None
+
+
+class NpcScheduleResponse(BaseModel):
+    id: int
+    npc_id: int
+    location_id: int
+    start_hour: int
+    end_hour: int
+    activity: str
+    day_of_week: int | None
+
+
+class NpcMemoryResponse(BaseModel):
+    id: int
+    npc_id: int
+    memory_text: str
+    importance: int
+    memory_type: str
+    world_day: int | None
+    world_time: int | None
+    source_event_id: int | None
+    location_id: int | None
+    participant_ids: list[int]
+
+
+class NpcDialogueRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    player_id: int
+    message: str
+    max_tokens: int = 256
+
+
+class NpcDialogueResponse(BaseModel):
+    reply: str
+    attitude: int
+    used_memories: list[int]
+    runtime: str | None
+
+
+class AttitudeAdjustRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    delta: int

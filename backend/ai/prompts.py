@@ -12,3 +12,36 @@ JSON_INSTRUCTION = (
 
 def build_prompt(system: str, user: str) -> str:
     return f"{system}\n\nUser: {user}\n\nAssistant:"
+
+
+NPC_DIALOGUE_SYSTEM = (
+    "You are an NPC in Thien Ha Kieu Hung, an open-world RPG set in ancient China. "
+    "You speak in character according to your personality and your attitude toward the player. "
+    "You only know the facts listed in your memories. Never invent or reveal information "
+    "that is not in your memories. You never modify game data directly."
+)
+
+NPC_DIALOGUE_JSON_INSTRUCTION = (
+    "\n\nRespond ONLY with a valid JSON object. No markdown, no explanation. "
+    'Example: {"reply": "...", "reveals": [1, 2], "attitude_delta": 0}'
+)
+
+
+def build_dialogue_prompt(
+    npc_name: str,
+    personality: dict,
+    attitude: int,
+    memories: list[dict],
+    player_message: str,
+) -> str:
+    memory_lines = "\n".join(
+        f"- [{m['id']}] {m['memory_text']}" for m in memories
+    ) or "- (none)"
+    personality_text = ", ".join(f"{k}:{v}" for k, v in personality.items()) or "neutral"
+    return (
+        f"NPC: {npc_name}\n"
+        f"Personality: {personality_text}\n"
+        f"Attitude toward player: {attitude}\n"
+        f"Memories you may use (only these):\n{memory_lines}\n\n"
+        f"Player says: {player_message}"
+    )
