@@ -131,3 +131,11 @@ text-v2/
 - Population: tang/giam theo growth_rate + seed.
 - Consistency: `check_consistency` tra ve danh sach loi (dangling refs).
 - Last day luu o world_state key `last_simulated_day`. Khong dung AI (tru su kien quan trong, optional).
+
+## Frontend (Phase 13)
+- React 18 + Vite + TypeScript, khong build step rieng (Vite build -> `frontend/dist`).
+- Cau truc: `src/api/client.ts` (fetch + SSE), `context/GameContext.tsx` (playerId, character, clock, settings), `hooks/useApi.ts`, `components/*` panels.
+- Layout: CSS grid 1920x1080 (top bar, left character, center map, right tabs quest/faction/economy/military, bottom chat + timeline).
+- Serving: dev Vite proxy `/api` -> FastAPI :8000; prod FastAPI mount `StaticFiles(frontend/dist, html=True)` tai `/` (sau routers).
+- Backend glue: `GET /characters`, `GET /characters/{id}`, `POST /characters/{id}/load`, `GET /world/clock`, `GET /world/timeline`.
+- Settings luu localStorage (theme, text size, AI max tokens). Khong dung mobile/account.

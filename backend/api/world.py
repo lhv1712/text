@@ -9,7 +9,13 @@ from backend.api.schemas import (
     TravelResponse,
 )
 from backend.database.connection import get_db
-from backend.database.models import Location, PlayerProfile, Road, WorldRegion
+from backend.database.models import (
+    Location,
+    PlayerProfile,
+    Road,
+    TimelineEvent,
+    WorldRegion,
+)
 from backend.world.discovery import discover, get_discoveries
 from backend.world.travel import travel
 
@@ -82,3 +88,34 @@ def travel_endpoint(req: TravelRequest, db: Session = Depends(get_db)):
 @router.get("/discoveries/{player_id}")
 def list_discoveries(player_id: int, db: Session = Depends(get_db)):
     return get_discoveries(db, player_id)
+
+
+@router.get("/clock")
+def get_clock(player_id: int, db: Session = Depends(get_db)):
+    profile = db.query(PlayerProfile).filter(PlayerProfile.id == player_id).first()
+    if not profile:
+        raise HTTPException(status_code=404, detail=f"Player {player_id} not found")
+    return {"world_day": profile.world_day, "world_time": profile.world_time}
+
+
+@router.get("/timeline")
+def get_timeline(player_id: int, db: Session = Depends(get_db)):
+    profile = db.query(PlayerProfile).filter(PlayerProfile.id == player_id).first()
+    if not profile:
+        raise HTTPException(status_code=404, detail=f"Player {player_id} not found")
+    events = (
+        db.query(TimelineEvent)
+        .filter(TimelineEvent.player_id == player_id)
+        .order_by(TimelineEvent.world_day.asc(), TimelineEvent.id.asc())
+        .all()
+    )
+    return [
+        {
+            "id": e.id,
+            "world_day": e.world_day,
+            "name": e.name,
+            "description": e.description,
+            "event_type": e.event_type,
+        }
+        for e in events
+    ]

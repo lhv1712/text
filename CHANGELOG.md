@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added – Phase 13: Frontend
+- React 18 + Vite + TypeScript app under `frontend/` (replaces vanilla page).
+- Panels: character, map, quest, faction, economy, military; AI Game Master chat (SSE),
+  timeline, settings modal, player picker; fixed 1920x1080 grid with light/dark themes.
+- API client + GameContext + useApi hook; Vite dev proxy `/api` → FastAPI.
+- Backend glue: `GET /characters`, `GET /characters/{id}`, `POST /characters/{id}/load`,
+  `GET /world/clock`, `GET /world/timeline`; FastAPI serves `frontend/dist` at `/`.
+- Docs: `docs/FRONTEND_DESIGN.md`.
+
 ### Added – Phase 12: World Simulator
 - Model: `populations`.
 - Alembic migration `h8i9j0k1l2m3_add_world_simulator`.

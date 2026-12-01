@@ -31,6 +31,8 @@ class CharacterResponse(BaseModel):
     attributes: dict[str, int]
     gold: int
     skills: list[SkillInfo]
+    player_id: int | None = None
+    current_location_id: int | None = None
 
 
 class SaveRequest(BaseModel):

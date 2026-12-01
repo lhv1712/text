@@ -100,5 +100,19 @@
 - P12-09 Event scheduler: Completed
 - P12-10 World consistency: Completed
 
-## Phase 13-15
+## Phase 13 – Frontend
+- P13-01 Character panel: Completed
+- P13-02 Map panel: Completed
+- P13-03 Quest panel: Completed
+- P13-04 Faction panel: Completed
+- P13-05 Economy panel: Completed
+- P13-06 Military panel: Completed
+- P13-07 World clock: Completed
+- P13-08 Timeline: Completed
+- P13-09 AI Game Master chat: Completed
+- P13-10 Save/load: Completed
+- P13-11 Settings: Completed
+- P13-12 Performance: Completed
+
+## Phase 14-15
 - Pending

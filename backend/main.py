@@ -1,4 +1,7 @@
+from pathlib import Path
+
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 from backend.core.config import settings
 from backend.core.logging import logger
 from backend.core.error import error_handler, AppError
@@ -29,3 +32,8 @@ app.include_router(simulation_router)
 async def health() -> dict:
     logger.info("Health check called")
     return {"status": "ok"}
+
+
+_dist = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if _dist.exists():
+    app.mount("/", StaticFiles(directory=str(_dist), html=True), name="frontend")

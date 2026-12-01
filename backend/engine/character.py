@@ -87,7 +87,69 @@ def load_character(db: Session, character_id: int) -> dict:
         "attributes": attrs,
         "gold": profile.gold,
         "skills": skills,
+        "player_id": profile.id,
+        "current_location_id": char.location_id,
     }
+
+
+def list_characters(db: Session) -> list[dict]:
+    chars = (
+        db.query(Character)
+        .filter(Character.character_type == "player")
+        .order_by(Character.id.asc())
+        .all()
+    )
+    return [load_character(db, c.id) for c in chars]
+
+
+def load_game(db: Session, character_id: int) -> dict:
+    char = db.query(Character).filter(Character.id == character_id).first()
+    if not char:
+        raise ValueError(f"Character {character_id} not found")
+
+    save = (
+        db.query(GameSave)
+        .filter(GameSave.name == "autosave")
+        .order_by(GameSave.id.desc())
+        .first()
+    )
+    if not save:
+        return load_character(db, character_id)
+
+    snapshot = json.loads(save.save_data)
+    data = snapshot.get("character", {})
+    profile = db.query(PlayerProfile).filter(PlayerProfile.character_id == char.id).first()
+
+    char.name = data.get("name", char.name)
+    char.background = data.get("background", char.background)
+    char.level = data.get("level", char.level)
+    char.experience = data.get("experience", char.experience)
+    char.hp = data.get("hp", char.hp)
+    char.max_hp = data.get("max_hp", char.max_hp)
+    char.stamina = data.get("stamina", char.stamina)
+    char.max_stamina = data.get("max_stamina", char.max_stamina)
+    char.morale = data.get("morale", char.morale)
+    char.max_morale = data.get("max_morale", char.max_morale)
+    char.reputation = data.get("reputation", char.reputation)
+    if profile:
+        profile.gold = data.get("gold", profile.gold)
+        profile.world_day = snapshot.get("world_day", profile.world_day)
+        profile.world_time = snapshot.get("world_time", profile.world_time)
+
+    for attr_name, value in (data.get("attributes") or {}).items():
+        attr = (
+            db.query(CharacterAttribute)
+            .filter(
+                CharacterAttribute.character_id == char.id,
+                CharacterAttribute.attribute_name == attr_name,
+            )
+            .first()
+        )
+        if attr:
+            attr.value = value
+
+    db.commit()
+    return load_character(db, character_id)
 
 
 def save_character(db: Session, character_id: int, save_name: str = "autosave") -> GameSave:
