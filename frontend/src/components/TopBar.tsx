@@ -20,6 +20,18 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
     alert("Đã tải trò chơi.");
   };
 
+  const shutdown = async () => {
+    if (!confirm("Tắt game và đóng tiến trình?")) return;
+    try {
+      await apiFetch("/shutdown", { method: "POST" });
+    } catch {
+      /* server may close before responding */
+    }
+    document.body.innerHTML =
+      '<div style="display:flex;height:100vh;align-items:center;justify-content:center;font-family:system-ui;color:#888">Đã tắt game. Bạn có thể đóng cửa sổ này.</div>';
+    setTimeout(() => window.close(), 500);
+  };
+
   return (
     <header className="topbar">
       <div className="brand">Thiên Hà Kiều Hùng</div>
@@ -37,6 +49,7 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
         Tải
       </button>
       <button onClick={onOpenSettings}>Cài đặt</button>
+      <button onClick={shutdown} className="danger">Tắt game</button>
     </header>
   );
 }

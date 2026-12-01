@@ -40,6 +40,24 @@ async def version() -> dict:
     return {"version": APP_VERSION, "save_version": SAVE_VERSION}
 
 
+@app.post("/shutdown")
+async def shutdown() -> dict:
+    import os
+    import threading
+
+    try:
+        from backend.ai import runtime as ai_runtime
+
+        rt = ai_runtime._runtime
+        if rt is not None and hasattr(rt, "shutdown"):
+            rt.shutdown()
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("shutdown: AI runtime stop failed: %s", exc)
+
+    threading.Timer(0.5, lambda: os._exit(0)).start()
+    return {"status": "shutting down"}
+
+
 _dist = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 if _dist.exists():
     app.mount("/", StaticFiles(directory=str(_dist), html=True), name="frontend")

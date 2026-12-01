@@ -1,11 +1,16 @@
 from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 
-from backend.ai.inference import generate, generate_json, stream
+from backend.ai.inference import generate, generate_json, generate_with_system, stream
 from backend.ai.prompts import CHAT_SYSTEM_PROMPT
 from backend.api.schemas import GenerateRequest, GenerateResponse, JsonGenerateResponse
 
 router = APIRouter(prefix="/ai", tags=["ai"])
+
+
+@router.post("/chat")
+def chat_endpoint(req: GenerateRequest):
+    return generate_with_system(CHAT_SYSTEM_PROMPT, req.prompt, req.max_tokens)
 
 
 @router.post("/generate", response_model=GenerateResponse)

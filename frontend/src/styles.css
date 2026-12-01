@@ -139,6 +139,9 @@ button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
+button.danger {
+  background: #c62828;
+}
 
 input,
 select {

@@ -24,7 +24,20 @@ export function ChatPanel() {
           copy[copy.length - 1] = { role: "ai", text: copy[copy.length - 1].text + chunk };
           return copy;
         }),
-      () => setBusy(false),
+      () => {
+        setMessages((m) => {
+          const copy = [...m];
+          const last = copy[copy.length - 1];
+          if (last) {
+            copy[copy.length - 1] = {
+              ...last,
+              text: last.text.replace(/[ \t]{3,}/g, " ").trim(),
+            };
+          }
+          return copy;
+        });
+        setBusy(false);
+      },
     );
     scrollRef.current?.scrollTo(0, scrollRef.current.scrollHeight);
   };

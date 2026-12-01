@@ -16,23 +16,27 @@ logger = logging.getLogger("ai.runtime")
 class BaseRuntime:
     name: str = "base"
 
-    def generate(self, prompt: str, max_tokens: int) -> str:
+    def generate(self, prompt: str, max_tokens: int, system: str | None = None) -> str:
         raise NotImplementedError
 
-    def stream(self, prompt: str, max_tokens: int) -> Iterator[str]:
+    def stream(
+        self, prompt: str, max_tokens: int, system: str | None = None
+    ) -> Iterator[str]:
         raise NotImplementedError
 
 
 class MockRuntime(BaseRuntime):
     name: str = "mock"
 
-    def generate(self, prompt: str, max_tokens: int) -> str:
+    def generate(self, prompt: str, max_tokens: int, system: str | None = None) -> str:
         return json.dumps(
             {"intent": "look", "action": "observe", "target": None, "reason": "mock"}
         )
 
-    def stream(self, prompt: str, max_tokens: int) -> Iterator[str]:
-        text = self.generate(prompt, max_tokens)
+    def stream(
+        self, prompt: str, max_tokens: int, system: str | None = None
+    ) -> Iterator[str]:
+        text = self.generate(prompt, max_tokens, system)
         for i in range(0, len(text), 8):
             yield text[i : i + 8]
 
@@ -108,14 +112,20 @@ class LlamaServerRuntime(BaseRuntime):
         except Exception:
             return False
 
-    def generate(self, prompt: str, max_tokens: int) -> str:
+    def generate(
+        self, prompt: str, max_tokens: int, system: str | None = None
+    ) -> str:
         self._ensure_server()
         if not self._check_health():
             self._restart()
             self._ensure_server()
         prompt = preprocess_prompt(prompt)
+        messages = []
+        if system:
+            messages.append({"role": "system", "content": system})
+        messages.append({"role": "user", "content": prompt})
         payload = {
-            "messages": [{"role": "user", "content": prompt}],
+            "messages": messages,
             "max_tokens": max_tokens,
             "temperature": 0.3,
             "top_p": 0.8,
@@ -131,14 +141,20 @@ class LlamaServerRuntime(BaseRuntime):
         text = data["choices"][0]["message"]["content"]
         return postprocess_text(text)
 
-    def stream(self, prompt: str, max_tokens: int) -> Iterator[str]:
+    def stream(
+        self, prompt: str, max_tokens: int, system: str | None = None
+    ) -> Iterator[str]:
         self._ensure_server()
         if not self._check_health():
             self._restart()
             self._ensure_server()
         prompt = preprocess_prompt(prompt)
+        messages = []
+        if system:
+            messages.append({"role": "system", "content": system})
+        messages.append({"role": "user", "content": prompt})
         payload = {
-            "messages": [{"role": "user", "content": prompt}],
+            "messages": messages,
             "max_tokens": max_tokens,
             "temperature": 0.3,
             "top_p": 0.8,
