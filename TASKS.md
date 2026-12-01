@@ -48,5 +48,18 @@
 - P8-10 Quest validator: Completed
 - P8-11 Quest UI: Pending (Phase 13)
 
-## Phase 9-15
+## Phase 9 – Faction & Politics
+- P9-01 Faction profile: Completed
+- P9-02 Faction hierarchy: Completed
+- P9-03 Faction leader: Completed
+- P9-04 Territory control: Completed
+- P9-05 Faction relations: Completed
+- P9-06 Alliance: Completed
+- P9-07 Hostility: Completed
+- P9-08 Diplomacy: Completed
+- P9-09 Recruitment: Completed
+- P9-10 Reputation: Completed
+- P9-11 Political events: Completed
+
+## Phase 10-15
 - Pending

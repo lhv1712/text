@@ -89,3 +89,13 @@ text-v2/
 - Branching: hoan thanh objective -> set world_state flags + unlock quest tiep theo.
 - Generator: AI sinh draft JSON; code validate schema/references/rewards + dedup; chi luu qua create path. Fallback template khi AI loi.
 - Game Engine la nguon du lieu; AI khong ghi DB truc tiep.
+
+## Faction & Politics (Phase 9)
+- `factions`: profile (name, description, leader_id, reputation) + `parent_id` (hierarchy vassal/overlord).
+- `faction_relations`: quan he giua cac the luc (canonical a<b; alliance/hostility/war/neutral, value, world_day).
+- `player_faction_reputation`: diem danh vong cua nguoi choi voi tung the luc, bien do [-100, 100].
+- Territory: dung `locations.owner_faction_id`; assign/transfer co validate + ghi political event.
+- Diplomacy (deterministic): declare_war, make_peace, propose_alliance, break_alliance, adjust_relations.
+- Recruitment: 1 the luc/nhan vat; leader khong the roi (phai chuyen giao lanh dao); join/leave dieu chinh reputation.
+- Political events: ghi vao `world_events` voi event_type='political'.
+- Khong dung AI trong Phase 9; Game Engine la nguon du lieu.

@@ -31,6 +31,8 @@ def test_all_tables_exist():
         "characters",
         "character_attributes",
         "factions",
+        "faction_relations",
+        "player_faction_reputation",
         "relationships",
         "player_profiles",
         "player_inventory",

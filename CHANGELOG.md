@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added – Phase 9: Faction & Politics
+- Models: `factions.parent_id`; new `faction_relations` and `player_faction_reputation`.
+- Alembic migration `e5f6g7h8i9j0_add_faction_politics`.
+- Engine `backend/systems/faction.py`: factions + hierarchy (cycle-safe), leadership transfer,
+  territory assign via `locations.owner_faction_id`, canonical inter-faction relations,
+  deterministic diplomacy (war/peace/alliance/break), bounded per-player reputation,
+  one-faction leader-locked recruitment, political events logged to `world_events`.
+- API `backend/api/factions.py` (`/factions` router) and schemas.
+- Tests `tests/test_factions.py`; extended `tests/test_database.py`.
+- Docs: `docs/FACTION_DESIGN.md`.
+
 ### Added – Phase 8: Quest Engine
 - Models: extended `quests` (objectives, prerequisites, rewards, failure_conditions,
   branches, time_window) and `quest_objectives` (objective_type, target_id,

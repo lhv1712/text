@@ -41,9 +41,18 @@ class Faction(Base, TimestampMixin):
         ForeignKey("characters.id"), nullable=True
     )
     reputation: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    parent_id: Mapped[int | None] = mapped_column(
+        ForeignKey("factions.id"), nullable=True
+    )
 
     leader: Mapped["Character | None"] = relationship(
         "Character", foreign_keys="Faction.leader_id"
+    )
+    parent: Mapped["Faction | None"] = relationship(
+        "Faction", remote_side="Faction.id", back_populates="children"
+    )
+    children: Mapped[list["Faction"]] = relationship(
+        "Faction", back_populates="parent"
     )
 
 
@@ -463,3 +472,50 @@ class DiscoveredLocation(Base, TimestampMixin):
 
     player: Mapped["PlayerProfile"] = relationship("PlayerProfile")
     location: Mapped["Location"] = relationship("Location")
+
+
+class FactionRelation(Base, TimestampMixin):
+    __tablename__ = "faction_relations"
+    __table_args__ = (
+        UniqueConstraint("faction_a_id", "faction_b_id"),
+        Index("ix_faction_relations_a", "faction_a_id"),
+        Index("ix_faction_relations_b", "faction_b_id"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    faction_a_id: Mapped[int] = mapped_column(
+        ForeignKey("factions.id"), nullable=False
+    )
+    faction_b_id: Mapped[int] = mapped_column(
+        ForeignKey("factions.id"), nullable=False
+    )
+    relation_type: Mapped[str] = mapped_column(String(20), nullable=False)
+    value: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    world_day: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+    faction_a: Mapped["Faction"] = relationship(
+        "Faction", foreign_keys="FactionRelation.faction_a_id"
+    )
+    faction_b: Mapped["Faction"] = relationship(
+        "Faction", foreign_keys="FactionRelation.faction_b_id"
+    )
+
+
+class PlayerFactionReputation(Base, TimestampMixin):
+    __tablename__ = "player_faction_reputation"
+    __table_args__ = (
+        UniqueConstraint("player_id", "faction_id"),
+        Index("ix_player_faction_reputation_faction_id", "faction_id"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    player_id: Mapped[int] = mapped_column(
+        ForeignKey("player_profiles.id"), nullable=False
+    )
+    faction_id: Mapped[int] = mapped_column(
+        ForeignKey("factions.id"), nullable=False
+    )
+    value: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+
+    player: Mapped["PlayerProfile"] = relationship("PlayerProfile")
+    faction: Mapped["Faction"] = relationship("Faction")

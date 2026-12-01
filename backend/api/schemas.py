@@ -265,3 +265,59 @@ class QuestInstanceResponse(BaseModel):
     world_day_started: int | None
     world_day_completed: int | None
     objectives: list[QuestObjectiveResponse]
+
+
+class FactionCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    name: str
+    description: str | None = None
+    leader_id: int | None = None
+    parent_id: int | None = None
+
+
+class FactionResponse(BaseModel):
+    id: int
+    name: str
+    description: str | None
+    leader_id: int | None
+    reputation: int
+    parent_id: int | None
+
+
+class FactionLeaderRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    character_id: int
+
+
+class FactionParentRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    parent_id: int | None
+
+
+class FactionTerritoryRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    location_id: int
+
+
+class FactionRelationRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    faction_a_id: int
+    faction_b_id: int
+    relation_type: str
+    value: int = 0
+    world_day: int = 1
+
+
+class FactionTargetRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    target_id: int
+
+
+class FactionReputationRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    delta: int
+
+
+class FactionJoinRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    character_id: int
