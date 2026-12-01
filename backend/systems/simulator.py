@@ -75,8 +75,8 @@ def _simulate_npcs(db: Session, day: int) -> list[dict]:
         action = npc_engine.decide_npc_action(db, npc.id, day, 0)
         if action.get("action_type") == "follow_schedule" and action.get("location_id"):
             npc.location_id = action["location_id"]
-            db.commit()
         actions.append({"npc_id": npc.id, **action})
+    db.commit()
     return actions
 
 
@@ -137,7 +137,8 @@ def _simulate_military(db: Session, day: int, rng: random.Random) -> list[dict]:
 def _simulate_economy(db: Session, day: int) -> int:
     profiles = db.query(PlayerProfile).all()
     for profile in profiles:
-        economy.accrue_economy(db, profile.id, day)
+        economy.accrue_economy(db, profile.id, day, commit=False)
+    db.commit()
     return len(profiles)
 
 

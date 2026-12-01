@@ -524,7 +524,7 @@ def withdraw(db: Session, player_id: int, amount: int) -> dict:
 # ---------------------------------------------------------------- accrual
 
 
-def accrue_economy(db: Session, player_id: int, current_day: int) -> dict:
+def accrue_economy(db: Session, player_id: int, current_day: int, commit: bool = True) -> dict:
     _get_player(db, player_id)
     treasury = _get_treasury(db, player_id, create=True)
     days = current_day - treasury.last_accrued_day
@@ -542,8 +542,9 @@ def accrue_economy(db: Session, player_id: int, current_day: int) -> dict:
         treasury.balance += biz_gross - biz_tax
 
     treasury.last_accrued_day = current_day
-    db.commit()
-    db.refresh(treasury)
+    if commit:
+        db.commit()
+        db.refresh(treasury)
     return {
         "days": days,
         "gross": gross,

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added – Phase 15: Post-MVP Expansion & Hardening
+- Content seed: `data/seed/*.json` + idempotent `scripts/seed.py`.
+- Save versioning: `game_saves.save_version` (migration `i9j0k1l2m3n4`); legacy shim; reject future versions.
+- Version: `backend/core/version.py` + `GET /version`.
+- Performance: batched simulator commits; `accrue_economy(commit=False)`; 30-day <20s.
+- Tests: `test_seed.py`, `test_save_version.py`; docs `RELEASE.md`, `CONTENT.md`.
+
 ### Added – Phase 14: Testing & MVP
 - `pytest.ini` (testpaths, markers slow/ai).
 - Tests: `test_save_load.py`, `test_mvp.py` (acceptance + 30-day sim),

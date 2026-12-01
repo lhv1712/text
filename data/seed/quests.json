@@ -1,0 +1,28 @@
+[
+  {
+    "name": "A Message to the Capital",
+    "description": "Deliver a sealed letter to the capital.",
+    "quest_type": "exploration",
+    "objectives": [
+      {"objective_text": "Reach the Capital", "objective_type": "reach_location", "target_id": null, "required_count": 1}
+    ],
+    "prerequisites": [],
+    "rewards": [{"type": "gold", "amount": 50}, {"type": "experience", "amount": 30}],
+    "failure_conditions": [],
+    "branches": [],
+    "time_window": {}
+  },
+  {
+    "name": "Bandit Trouble",
+    "description": "Clear the road of bandits.",
+    "quest_type": "combat",
+    "objectives": [
+      {"objective_text": "Defeat the bandits", "objective_type": "kill", "target_id": null, "required_count": 3}
+    ],
+    "prerequisites": [],
+    "rewards": [{"type": "gold", "amount": 80}],
+    "failure_conditions": [],
+    "branches": [],
+    "time_window": {}
+  }
+]

@@ -42,7 +42,13 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
-### 4. Build frontend (lan dau / sau khi sua UI)
+### 4. Seed content (first run / updates)
+```powershell
+python scripts/seed.py
+```
+Idempotent; safe to re-run. Content in `data/seed/*.json` (see `docs/CONTENT.md`).
+
+### 5. Build frontend (lan dau / sau khi sua UI)
 ```powershell
 cd frontend
 npm install
@@ -51,13 +57,13 @@ cd ..
 ```
 Hoac chay `scripts/build.ps1` (build + compile + test).
 
-### 5. Chay backend (phuc vu ca API va frontend dist)
+### 6. Chay backend (phuc vu ca API va frontend dist)
 ```powershell
 uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 Hoac `scripts/run.ps1`. Mo `http://127.0.0.1:8000/`.
 
-### 6. Che do dev (hot reload UI)
+### 7. Che do dev (hot reload UI)
 ```powershell
 # terminal 1: backend
 uvicorn backend.main:app --reload
@@ -66,15 +72,18 @@ cd frontend; npm run dev
 ```
 Vite proxy `/api` -> `http://127.0.0.1:8000`.
 
-### 7. Offline
+### 8. Offline
 Khong can model/Internet: `get_runtime()` tu dung MockRuntime; toan bo luong chay duoc.
 
-### 8. Kiem tra API / test
+### 9. Kiem tra API / test
 - `http://127.0.0.1:8000/health` -> `{"status": "ok"}`
+- `http://127.0.0.1:8000/version` -> `{"version": "0.2.0", "save_version": 1}`
 - `pytest` (hoac `python -m pytest`)
 
 ## Tai liu lien quan
 - `ARCHITECTURE.md` – kien truc tong the
 - `docs/TESTING.md` – huong dan test
 - `docs/MVP_ACCEPTANCE.md` – nghiem thu MVP
+- `docs/CONTENT.md` – du lieu noi dung
+- `docs/RELEASE.md` – checklist phat hanh
 - `plan.txt` – ke hoach trien khai chi tiet

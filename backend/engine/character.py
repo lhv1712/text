@@ -9,6 +9,7 @@ from backend.database.models import (
     PlayerSkill,
 )
 from backend.engine.backgrounds import BACKGROUNDS, BASE_ATTRIBUTES
+from backend.core.version import SAVE_VERSION
 
 
 def _calc_max_hp(level: int) -> int:
@@ -116,6 +117,12 @@ def load_game(db: Session, character_id: int) -> dict:
     if not save:
         return load_character(db, character_id)
 
+    save_version = getattr(save, "save_version", 0) or 0
+    if save_version > SAVE_VERSION:
+        raise ValueError(
+            f"Save version {save_version} is newer than supported {SAVE_VERSION}"
+        )
+
     snapshot = json.loads(save.save_data)
     data = snapshot.get("character", {})
     if data.get("id") != character_id:
@@ -170,6 +177,7 @@ def save_character(db: Session, character_id: int, save_name: str = "autosave") 
         save_data=json.dumps(snapshot),
         world_day=profile.world_day,
         world_time=profile.world_time,
+        save_version=SAVE_VERSION,
     )
     db.add(save)
     db.commit()

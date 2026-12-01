@@ -1,0 +1,7 @@
+[
+  {"name": "Iron Sword", "item_type": "weapon", "base_price": 120, "weight": 3, "is_equipment": true, "effects": {"attack": 8}, "description": "A sturdy iron blade."},
+  {"name": "Leather Armor", "item_type": "armor", "base_price": 100, "weight": 5, "is_equipment": true, "effects": {"defense": 6}, "description": "Light leather protection."},
+  {"name": "Rice Ball", "item_type": "food", "base_price": 8, "weight": 1, "is_equipment": false, "effects": {"stamina": 25}, "description": "A simple meal."},
+  {"name": "Herbal Tea", "item_type": "consumable", "base_price": 12, "weight": 1, "is_equipment": false, "effects": {"hp": 20, "morale": 5}, "description": "Restores health and spirits."},
+  {"name": "Iron Ore", "item_type": "material", "base_price": 15, "weight": 2, "is_equipment": false, "effects": {}, "description": "Raw iron for crafting."}
+]

@@ -146,3 +146,10 @@ text-v2/
 - AI tests dung MockRuntime mac dinh; `tests/benchmark_ai.py` optional real model.
 - Build: `scripts/build.ps1|sh` (npm build frontend + compileall + pytest); run: `scripts/run.ps1|sh` (uvicorn phuc vu `frontend/dist`).
 - MVP acceptance: `docs/MVP_ACCEPTANCE.md` map 13 test cases.
+
+## Post-MVP (Phase 15)
+- Content: `data/seed/*.json` + `scripts/seed.py` (idempotent upsert by name).
+- Saves: `game_saves.save_version`; `save_character` writes `SAVE_VERSION`, `load_game` accepts legacy (0/missing) and rejects future versions.
+- Version: `backend/core/version.py` (`APP_VERSION`, `SAVE_VERSION`); `GET /version`.
+- Performance: simulator batches commits (NPC loop, economy accrual `commit=False`); 30-day <20s.
+- Release: `docs/RELEASE.md`, `docs/CONTENT.md`.

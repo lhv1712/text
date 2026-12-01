@@ -14,6 +14,7 @@ from backend.api.factions import router as factions_router
 from backend.api.economy import router as economy_router
 from backend.api.military import router as military_router
 from backend.api.simulation import router as simulation_router
+from backend.core.version import APP_VERSION, SAVE_VERSION
 
 app = FastAPI(title="Thien Ha Kieu Hung", version="0.1.0")
 app.middleware("http")(error_handler)
@@ -32,6 +33,11 @@ app.include_router(simulation_router)
 async def health() -> dict:
     logger.info("Health check called")
     return {"status": "ok"}
+
+
+@app.get("/version")
+async def version() -> dict:
+    return {"version": APP_VERSION, "save_version": SAVE_VERSION}
 
 
 _dist = Path(__file__).resolve().parent.parent / "frontend" / "dist"

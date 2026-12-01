@@ -129,4 +129,15 @@
 - P14-12 Release: Completed
 
 ## Phase 15 – Post-MVP
-- Pending
+- P15-01 Early access: Deferred
+- P15-02 Content expansion: Completed
+- P15-03 World expansion: Completed
+- P15-04 Faction expansion: Completed
+- P15-05 Quest expansion: Completed
+- P15-06 AI improvement: Deferred
+- P15-07 Performance: Completed
+- P15-08 Save compatibility: Completed
+- P15-09 Bug fix: Completed
+- P15-10 Community: Deferred
+- P15-11 Documentation: Completed
+- P15-12 Production: Completed

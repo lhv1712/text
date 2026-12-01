@@ -50,4 +50,6 @@ def load(character_id: int, db: Session = Depends(get_db)):
     try:
         return load_game(db, character_id)
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        msg = str(e)
+        status = 400 if "newer" in msg else 404
+        raise HTTPException(status_code=status, detail=msg)

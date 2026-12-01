@@ -45,7 +45,7 @@ def test_30_day_simulation_under_bound():
         elapsed = time.perf_counter() - start
     finally:
         db.close()
-    assert elapsed < 30, f"30-day simulation took {elapsed:.1f}s (bound 30s)"
+    assert elapsed < 25, f"30-day simulation took {elapsed:.1f}s (bound 25s)"
 
 
 def test_layout_targets_1920x1080():

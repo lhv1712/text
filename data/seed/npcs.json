@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Elder Chen",
+    "location": "Riverside Town",
+    "personality": {"wise": 8, "kind": 6},
+    "summary": "An old village elder.",
+    "schedule": {"location": "Riverside Town", "start_hour": 8, "end_hour": 18, "activity": "Tend the shrine"}
+  },
+  {
+    "name": "Captain Wei",
+    "location": "North Fort",
+    "personality": {"brave": 9, "strict": 7},
+    "summary": "Commander of the north fort.",
+    "schedule": {"location": "North Fort", "start_hour": 0, "end_hour": 23, "activity": "Patrol the walls"}
+  }
+]

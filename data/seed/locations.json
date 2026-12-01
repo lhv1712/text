@@ -1,0 +1,11 @@
+{
+  "regions": [
+    {"name": "Central Plains", "description": "Fertile heartland of the realm."},
+    {"name": "Northern March", "description": "Cold frontier near the border."}
+  ],
+  "locations": [
+    {"name": "Capital", "region": "Central Plains", "type": "city", "x": 0, "y": 0, "defense": 200},
+    {"name": "Riverside Town", "region": "Central Plains", "type": "town", "x": 10, "y": 5, "defense": 80},
+    {"name": "North Fort", "region": "Northern March", "type": "fort", "x": 5, "y": 40, "defense": 150}
+  ]
+}

@@ -435,6 +435,7 @@ class GameSave(Base, TimestampMixin):
     save_data: Mapped[str] = mapped_column(Text, nullable=False)
     world_day: Mapped[int | None] = mapped_column(Integer, nullable=True)
     world_time: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    save_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
 
 
 class Road(Base, TimestampMixin):
