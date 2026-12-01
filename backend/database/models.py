@@ -184,10 +184,14 @@ class PlayerProfile(Base, TimestampMixin):
 
 class PlayerInventory(Base, TimestampMixin):
     __tablename__ = "player_inventory"
+    __table_args__ = (Index("ix_player_inventory_item_id", "item_id"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     player_id: Mapped[int] = mapped_column(
         ForeignKey("player_profiles.id"), nullable=False
+    )
+    item_id: Mapped[int | None] = mapped_column(
+        ForeignKey("items.id"), nullable=True
     )
     item_name: Mapped[str] = mapped_column(String(255), nullable=False)
     quantity: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
@@ -195,6 +199,7 @@ class PlayerInventory(Base, TimestampMixin):
     is_equipped: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     player: Mapped["PlayerProfile"] = relationship("PlayerProfile")
+    item: Mapped["Item | None"] = relationship("Item")
 
 
 class PlayerSkill(Base, TimestampMixin):
@@ -519,3 +524,69 @@ class PlayerFactionReputation(Base, TimestampMixin):
 
     player: Mapped["PlayerProfile"] = relationship("PlayerProfile")
     faction: Mapped["Faction"] = relationship("Faction")
+
+
+class Item(Base, TimestampMixin):
+    __tablename__ = "items"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
+    item_type: Mapped[str] = mapped_column(String(50), nullable=False)
+    base_price: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    weight: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    is_equipment: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    effects: Mapped[str | None] = mapped_column(Text, nullable=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class Property(Base, TimestampMixin):
+    __tablename__ = "properties"
+    __table_args__ = (Index("ix_properties_player_id", "player_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    player_id: Mapped[int] = mapped_column(
+        ForeignKey("player_profiles.id"), nullable=False
+    )
+    location_id: Mapped[int] = mapped_column(
+        ForeignKey("locations.id"), nullable=False
+    )
+    property_type: Mapped[str] = mapped_column(String(50), nullable=False)
+    purchase_price: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_day: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    player: Mapped["PlayerProfile"] = relationship("PlayerProfile")
+    location: Mapped["Location"] = relationship("Location")
+
+
+class Business(Base, TimestampMixin):
+    __tablename__ = "businesses"
+    __table_args__ = (Index("ix_businesses_player_id", "player_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    player_id: Mapped[int] = mapped_column(
+        ForeignKey("player_profiles.id"), nullable=False
+    )
+    location_id: Mapped[int] = mapped_column(
+        ForeignKey("locations.id"), nullable=False
+    )
+    business_type: Mapped[str] = mapped_column(String(50), nullable=False)
+    level: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    income_per_day: Mapped[int] = mapped_column(Integer, nullable=False)
+    tax_rate: Mapped[int] = mapped_column(Integer, default=10, nullable=False)
+    created_day: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    player: Mapped["PlayerProfile"] = relationship("PlayerProfile")
+    location: Mapped["Location"] = relationship("Location")
+
+
+class PlayerTreasury(Base, TimestampMixin):
+    __tablename__ = "player_treasury"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    player_id: Mapped[int] = mapped_column(
+        ForeignKey("player_profiles.id"), nullable=False, unique=True
+    )
+    balance: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    last_accrued_day: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+
+    player: Mapped["PlayerProfile"] = relationship("PlayerProfile")

@@ -99,3 +99,13 @@ text-v2/
 - Recruitment: 1 the luc/nhan vat; leader khong the roi (phai chuyen giao lanh dao); join/leave dieu chinh reputation.
 - Political events: ghi vao `world_events` voi event_type='political'.
 - Khong dung AI trong Phase 9; Game Engine la nguon du lieu.
+
+## Economy & Inventory (Phase 10)
+- `items`: catalog (name unique, item_type, base_price, weight, is_equipment, effects JSON).
+- `player_inventory`: them `item_id` FK; `player_profiles.gold` la tien mang theo.
+- `properties`, `businesses`: so huu nha/dat/cua hang va kinh doanh (income_per_day, tax_rate).
+- `player_treasury`: kho bau (bank) tach khoi gold, co last_accrued_day.
+- Market: gia xac dinh `base_price * location_modifier * day_factor(item, world_day)`; ban ~60%.
+- Trade/Property/Business: code kiem tra gold/so luong truoc khi doi; transaction 1 lan.
+- Tax: thu tren ban hang va thu nhap kinh doanh (sink). `accrue_economy` idempotent theo ngay.
+- Khong dung AI; Game Engine la nguon du lieu.

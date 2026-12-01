@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added – Phase 10: Economy & Inventory
+- Models: `items`, `properties`, `businesses`, `player_treasury`; `player_inventory.item_id`.
+- Alembic migration `f6g7h8i9j0k1_add_economy`.
+- Engine `backend/systems/economy.py`: item catalog, inventory add/remove, equip/unequip,
+  consumables, deterministic market pricing, buy/sell with gold checks, property
+  buy/sell, business buy/upgrade/sell, treasury deposit/withdraw, idempotent
+  `accrue_economy` with tax.
+- API `backend/api/economy.py` (`/economy` router) and schemas.
+- Tests `tests/test_economy.py`; extended `tests/test_database.py`.
+- Docs: `docs/ECONOMY_DESIGN.md`.
+
 ### Added – Phase 9: Faction & Politics
 - Models: `factions.parent_id`; new `faction_relations` and `player_faction_reputation`.
 - Alembic migration `e5f6g7h8i9j0_add_faction_politics`.

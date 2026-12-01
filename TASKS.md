@@ -61,5 +61,18 @@
 - P9-10 Reputation: Completed
 - P9-11 Political events: Completed
 
-## Phase 10-15
+## Phase 10 – Economy & Inventory
+- P10-01 Currency: Completed
+- P10-02 Inventory: Completed
+- P10-03 Item database: Completed
+- P10-04 Equipment: Completed
+- P10-05 Trading: Completed
+- P10-06 Market price: Completed
+- P10-07 Food supply: Completed
+- P10-08 Property: Completed
+- P10-09 Business: Completed
+- P10-10 Tax system: Completed
+- P10-11 Treasury: Completed
+
+## Phase 11-15
 - Pending

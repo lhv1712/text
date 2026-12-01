@@ -321,3 +321,93 @@ class FactionReputationRequest(BaseModel):
 class FactionJoinRequest(BaseModel):
     model_config = ConfigDict(extra="ignore")
     character_id: int
+
+
+class ItemCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    name: str
+    item_type: str
+    base_price: int
+    weight: int = 0
+    is_equipment: bool = False
+    effects: dict | None = None
+    description: str | None = None
+
+
+class ItemResponse(BaseModel):
+    id: int
+    name: str
+    item_type: str
+    base_price: int
+    weight: int
+    is_equipment: int
+    effects: dict
+    description: str | None
+
+
+class InventoryAddRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    player_id: int
+    item_id: int
+    count: int = 1
+
+
+class InventoryResponse(BaseModel):
+    id: int
+    player_id: int
+    item_id: int | None
+    item_name: str
+    quantity: int
+    item_type: str | None
+    is_equipped: int
+
+
+class TradeRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    player_id: int
+    item_id: int
+    location_id: int
+    count: int = 1
+    day: int = 1
+
+
+class PropertyBuyRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    player_id: int
+    location_id: int
+    property_type: str
+    day: int = 1
+
+
+class PropertyResponse(BaseModel):
+    id: int
+    player_id: int
+    location_id: int
+    property_type: str
+    purchase_price: int
+    created_day: int
+
+
+class BusinessBuyRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    player_id: int
+    location_id: int
+    business_type: str
+    day: int = 1
+
+
+class BusinessResponse(BaseModel):
+    id: int
+    player_id: int
+    location_id: int
+    business_type: str
+    level: int
+    income_per_day: int
+    tax_rate: int
+    created_day: int
+
+
+class TreasuryRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    player_id: int
+    amount: int
