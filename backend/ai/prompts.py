@@ -45,3 +45,32 @@ def build_dialogue_prompt(
         f"Memories you may use (only these):\n{memory_lines}\n\n"
         f"Player says: {player_message}"
     )
+
+
+QUEST_GENERATOR_SYSTEM = (
+    "You are a quest designer for Thien Ha Kieu Hung, an open-world RPG set in ancient China. "
+    "You propose quest definitions as JSON only. You never invent canonical facts without basis "
+    "and you never write game data directly."
+)
+
+QUEST_GENERATOR_JSON_INSTRUCTION = (
+    "\n\nRespond ONLY with a valid JSON object. No markdown. "
+    'Example: {"name": "...", "quest_type": "exploration", "description": "...", '
+    '"objectives": [{"objective_text": "...", "objective_type": "reach_location", '
+    '"target_id": 1, "required_count": 1}], "prerequisites": [], "rewards": '
+    '[{"type": "gold", "amount": 10}], "failure_conditions": [], "branches": [], '
+    '"time_window": {}}'
+)
+
+
+def build_quest_gen_prompt(
+    player_summary: str, nearby: list[str], existing_names: list[str], quest_type: str
+) -> str:
+    nearby_text = ", ".join(nearby) or "none"
+    existing_text = ", ".join(existing_names) or "none"
+    return (
+        f"Player: {player_summary}\n"
+        f"Nearby: {nearby_text}\n"
+        f"Existing quest names (avoid duplicates): {existing_text}\n"
+        f"Desired quest_type: {quest_type}"
+    )

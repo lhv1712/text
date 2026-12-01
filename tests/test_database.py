@@ -107,3 +107,24 @@ def test_foreign_key_pragma_enabled():
     with engine.connect() as conn:
         result = conn.execute(text("PRAGMA foreign_keys")).scalar()
         assert result == 1, "Foreign key enforcement is not enabled"
+
+
+def test_quest_engine_columns_exist():
+    inspector = inspect(engine)
+    quest_cols = {c["name"] for c in inspector.get_columns("quests")}
+    objective_cols = {c["name"] for c in inspector.get_columns("quest_objectives")}
+    assert {
+        "objectives",
+        "prerequisites",
+        "rewards",
+        "failure_conditions",
+        "branches",
+        "time_window",
+    }.issubset(quest_cols)
+    assert {
+        "objective_type",
+        "target_id",
+        "required_count",
+        "current_count",
+        "objective_group",
+    }.issubset(objective_cols)

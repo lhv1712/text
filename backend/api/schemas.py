@@ -184,3 +184,84 @@ class NpcDialogueResponse(BaseModel):
 class AttitudeAdjustRequest(BaseModel):
     model_config = ConfigDict(extra="ignore")
     delta: int
+
+
+class QuestObjectiveInput(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    objective_text: str
+    objective_type: str = "flag"
+    target_id: int | None = None
+    required_count: int = 1
+    objective_group: str | None = None
+    objective_order: int | None = None
+
+
+class QuestCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    name: str
+    description: str | None = None
+    quest_type: str
+    objectives: list[QuestObjectiveInput]
+    prerequisites: list[dict] = []
+    rewards: list[dict] = []
+    failure_conditions: list[str] = []
+    branches: list[dict] = []
+    time_window: dict = {}
+
+
+class QuestResponse(BaseModel):
+    id: int
+    name: str
+    description: str | None
+    quest_type: str
+    is_active: int
+    objectives: list[dict]
+    prerequisites: list[dict]
+    rewards: list[dict]
+    failure_conditions: list[str]
+    branches: list[dict]
+    time_window: dict
+
+
+class QuestAcceptRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    player_id: int
+
+
+class QuestProgressRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    delta: int = 1
+
+
+class QuestFailRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    reason: str = "failed"
+
+
+class QuestGenerateRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    player_id: int
+    quest_type: str = "dynamic"
+
+
+class QuestObjectiveResponse(BaseModel):
+    id: int
+    quest_instance_id: int
+    objective_text: str
+    is_completed: int
+    objective_order: int
+    objective_type: str
+    target_id: int | None
+    required_count: int
+    current_count: int
+    objective_group: str | None
+
+
+class QuestInstanceResponse(BaseModel):
+    id: int
+    quest_id: int
+    player_id: int
+    status: str
+    world_day_started: int | None
+    world_day_completed: int | None
+    objectives: list[QuestObjectiveResponse]

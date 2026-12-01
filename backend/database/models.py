@@ -210,6 +210,12 @@ class Quest(Base, TimestampMixin):
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     quest_type: Mapped[str] = mapped_column(String(50), nullable=False)
     is_active: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    objectives: Mapped[str | None] = mapped_column(Text, nullable=True)
+    prerequisites: Mapped[str | None] = mapped_column(Text, nullable=True)
+    rewards: Mapped[str | None] = mapped_column(Text, nullable=True)
+    failure_conditions: Mapped[str | None] = mapped_column(Text, nullable=True)
+    branches: Mapped[str | None] = mapped_column(Text, nullable=True)
+    time_window: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class QuestInstance(Base, TimestampMixin):
@@ -237,7 +243,10 @@ class QuestInstance(Base, TimestampMixin):
 
 class QuestObjective(Base, TimestampMixin):
     __tablename__ = "quest_objectives"
-    __table_args__ = (Index("ix_quest_objectives_quest_instance_id", "quest_instance_id"),)
+    __table_args__ = (
+        Index("ix_quest_objectives_quest_instance_id", "quest_instance_id"),
+        Index("ix_quest_objectives_instance_group", "quest_instance_id", "objective_group"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     quest_instance_id: Mapped[int] = mapped_column(
@@ -246,6 +255,13 @@ class QuestObjective(Base, TimestampMixin):
     objective_text: Mapped[str] = mapped_column(Text, nullable=False)
     is_completed: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     objective_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    objective_type: Mapped[str] = mapped_column(
+        String(30), default="flag", nullable=False
+    )
+    target_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    required_count: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    current_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    objective_group: Mapped[str | None] = mapped_column(String(50), nullable=True)
 
     quest_instance: Mapped["QuestInstance"] = relationship(
         "QuestInstance", back_populates="objectives"

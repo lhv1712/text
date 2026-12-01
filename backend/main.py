@@ -6,6 +6,7 @@ from backend.api.characters import router as characters_router
 from backend.api.world import router as world_router
 from backend.api.ai import router as ai_router
 from backend.api.npc import router as npc_router
+from backend.api.quests import router as quests_router
 
 app = FastAPI(title="Thien Ha Kieu Hung", version="0.1.0")
 app.middleware("http")(error_handler)
@@ -13,6 +14,7 @@ app.include_router(characters_router)
 app.include_router(world_router)
 app.include_router(ai_router)
 app.include_router(npc_router)
+app.include_router(quests_router)
 
 
 @app.get("/health")

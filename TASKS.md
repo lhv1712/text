@@ -36,7 +36,17 @@
 - P7-12 NPC action: Completed
 
 ## Phase 8 – Quest Engine
-- P8-01..P8-11: Pending
+- P8-01 Quest definition: Completed
+- P8-02 Quest instance: Completed
+- P8-03 Objective system: Completed
+- P8-04 Prerequisites: Completed
+- P8-05 Progress tracking: Completed
+- P8-06 Reward system: Completed
+- P8-07 Failure conditions: Completed
+- P8-08 Quest branching: Completed
+- P8-09 Quest generator: Completed
+- P8-10 Quest validator: Completed
+- P8-11 Quest UI: Pending (Phase 13)
 
 ## Phase 9-15
 - Pending

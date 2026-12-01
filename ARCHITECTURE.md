@@ -77,3 +77,15 @@ text-v2/
 - Hoi thoai: AI sinh JSON (`reply`, `reveals`, `attitude_delta`); code validate `reveals` thuoc tap ky uc da lay, clamp `attitude_delta`, ap dung quan he; fallback template khi AI loi (RULE-06).
 - Hanh dong doc lap (P7-12): quy tac xac dinh theo lich/muc tieu, khong goi AI.
 - Quan he/thai do: bang `relationships` (type `attitude`), bien do [-100, 100].
+
+## Quest Engine (Phase 8)
+- `quests`: dinh nghia (name, description, quest_type, is_active) + JSON
+  `objectives` (template), `prerequisites`, `rewards`, `failure_conditions`, `branches`, `time_window`.
+- `quest_instances`: phien nhiem vu (status active/completed/failed/abandoned, world_day_started/completed).
+- `quest_objectives`: objective_type (reach_location/talk/kill/collect/survive/flag),
+  target_id, required_count, current_count, objective_group (cacs nhom la lua chon any-of).
+- Vong doi: accept (kiem tra prereq + time_window) -> progress objectives (code validate, cap) -> complete (ap dung rewards 1 lan, transaction) / fail / abandon.
+- Failure: deadline_day, player_dead, target_dead, abandon (code danh gia).
+- Branching: hoan thanh objective -> set world_state flags + unlock quest tiep theo.
+- Generator: AI sinh draft JSON; code validate schema/references/rewards + dedup; chi luu qua create path. Fallback template khi AI loi.
+- Game Engine la nguon du lieu; AI khong ghi DB truc tiep.
