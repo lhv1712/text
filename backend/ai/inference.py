@@ -49,9 +49,11 @@ def generate_json_with_system(
     }
 
 
-def stream(prompt: str, max_tokens: int = 256) -> Iterator[str]:
+def stream(
+    prompt: str, max_tokens: int = 256, system: str = SYSTEM_PROMPT
+) -> Iterator[str]:
     runtime: BaseRuntime = get_runtime()
-    full = build_prompt(SYSTEM_PROMPT, prompt)
+    full = build_prompt(system, prompt)
     yield from runtime.stream(full, max_tokens)
 
 

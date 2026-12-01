@@ -7,6 +7,7 @@ from typing import Iterator
 
 import httpx
 
+from backend.ai.preprocess import postprocess_text, preprocess_prompt
 from backend.core.config import settings
 
 logger = logging.getLogger("ai.runtime")
@@ -77,6 +78,11 @@ class LlamaServerRuntime(BaseRuntime):
                 if r.status_code == 200:
                     self._ready = True
                     logger.info("llama-server ready")
+                    try:
+                        self.generate("Hi", 1)
+                        logger.info("llama-server warmed up")
+                    except Exception as exc:  # noqa: BLE001
+                        logger.warning("warmup failed: %s", exc)
                     return
             except Exception:
                 pass
@@ -107,35 +113,56 @@ class LlamaServerRuntime(BaseRuntime):
         if not self._check_health():
             self._restart()
             self._ensure_server()
-        payload = {"prompt": prompt, "n_predict": max_tokens, "stream": False}
-        r = httpx.post(f"{self._base_url}/completion", json=payload, timeout=settings.ai_timeout)
+        prompt = preprocess_prompt(prompt)
+        payload = {
+            "messages": [{"role": "user", "content": prompt}],
+            "max_tokens": max_tokens,
+            "temperature": 0.3,
+            "top_p": 0.8,
+            "stream": False,
+        }
+        r = httpx.post(
+            f"{self._base_url}/v1/chat/completions",
+            json=payload,
+            timeout=settings.ai_timeout,
+        )
         r.raise_for_status()
         data = r.json()
-        return data.get("content") or data.get("choices", [{}])[0].get("text", "")
+        text = data["choices"][0]["message"]["content"]
+        return postprocess_text(text)
 
     def stream(self, prompt: str, max_tokens: int) -> Iterator[str]:
         self._ensure_server()
-        payload = {"prompt": prompt, "n_predict": max_tokens, "stream": True}
+        if not self._check_health():
+            self._restart()
+            self._ensure_server()
+        prompt = preprocess_prompt(prompt)
+        payload = {
+            "messages": [{"role": "user", "content": prompt}],
+            "max_tokens": max_tokens,
+            "temperature": 0.3,
+            "top_p": 0.8,
+            "stream": True,
+        }
         with httpx.stream(
             "POST",
-            f"{self._base_url}/completion",
+            f"{self._base_url}/v1/chat/completions",
             json=payload,
             timeout=settings.ai_timeout,
         ) as r:
             for line in r.iter_lines():
-                if not line:
+                if not line or not line.startswith("data:"):
                     continue
-                if line.startswith("data: "):
-                    chunk = line[6:]
-                    if chunk.strip() == "[DONE]":
-                        break
-                    try:
-                        obj = json.loads(chunk)
-                        text = obj.get("content") or obj.get("choices", [{}])[0].get("text", "")
-                        if text:
-                            yield text
-                    except json.JSONDecodeError:
-                        yield chunk
+                chunk = line[len("data:"):]
+                if chunk.strip() == "[DONE]":
+                    break
+                try:
+                    obj = json.loads(chunk)
+                    delta = obj["choices"][0]["delta"].get("content")
+                    if delta:
+                        yield delta
+                except (json.JSONDecodeError, KeyError, IndexError):
+                    continue
 
     def shutdown(self) -> None:
         self._restart()

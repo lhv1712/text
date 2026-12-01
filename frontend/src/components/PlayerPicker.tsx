@@ -21,12 +21,13 @@ export function PlayerPicker() {
     setPlayerId(res.player_id);
   };
 
+  const selectable = list.filter((c) => c.player_id != null);
   return (
     <div className="picker">
       <div className="panel">
         <h2>Chọn nhân vật</h2>
         <ul className="list">
-          {list.map((c) => (
+          {selectable.map((c) => (
             <li key={c.id}>
               <button onClick={() => setPlayerId(c.player_id)}>
                 {c.name} (cấp {c.level})

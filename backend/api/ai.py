@@ -2,6 +2,7 @@ from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 
 from backend.ai.inference import generate, generate_json, stream
+from backend.ai.prompts import CHAT_SYSTEM_PROMPT
 from backend.api.schemas import GenerateRequest, GenerateResponse, JsonGenerateResponse
 
 router = APIRouter(prefix="/ai", tags=["ai"])
@@ -20,7 +21,7 @@ def generate_json_endpoint(req: GenerateRequest):
 @router.post("/stream")
 def stream_endpoint(req: GenerateRequest):
     def event_gen():
-        for token in stream(req.prompt, req.max_tokens):
+        for token in stream(req.prompt, req.max_tokens, CHAT_SYSTEM_PROMPT):
             yield f"data: {token}\n\n"
         yield "data: [DONE]\n\n"
 
