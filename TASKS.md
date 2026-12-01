@@ -74,5 +74,19 @@
 - P10-10 Tax system: Completed
 - P10-11 Treasury: Completed
 
-## Phase 11-15
+## Phase 11 – Combat & Military
+- P11-01 Combat rules: Completed
+- P11-02 Damage calculation: Completed
+- P11-03 Skill system: Completed
+- P11-04 Equipment effects: Completed
+- P11-05 Army database: Completed
+- P11-06 Troop types: Completed
+- P11-07 Army command: Completed
+- P11-08 Morale: Completed
+- P11-09 Siege system: Completed
+- P11-10 Battle simulation: Completed
+- P11-11 Casualties: Completed
+- P11-12 Military campaign: Completed
+
+## Phase 12-15
 - Pending

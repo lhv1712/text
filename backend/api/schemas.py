@@ -411,3 +411,106 @@ class TreasuryRequest(BaseModel):
     model_config = ConfigDict(extra="ignore")
     player_id: int
     amount: int
+
+
+class TroopTypeCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    name: str
+    attack: int
+    defense: int
+    speed: int
+    cost: int
+    counter_vs: str | None = None
+    description: str | None = None
+
+
+class TroopTypeResponse(BaseModel):
+    id: int
+    name: str
+    attack: int
+    defense: int
+    speed: int
+    cost: int
+    counter_vs: str | None
+    description: str | None
+
+
+class ArmyCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    faction_id: int
+    location_id: int
+    commander_id: int | None = None
+    composition: dict[str, int]
+    day: int = 1
+
+
+class ArmyResponse(BaseModel):
+    id: int
+    faction_id: int
+    location_id: int
+    commander_id: int | None
+    size: int
+    morale: int
+    composition: dict[str, int]
+    created_day: int
+
+
+class ArmyTroopsRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    troop_type: str
+    count: int
+
+
+class CommanderRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    character_id: int
+
+
+class CombatRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    attacker_id: int
+    defender_id: int
+    seed: int = 0
+
+
+class BattleRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    attacker_army_id: int
+    defender_army_id: int
+    day: int = 1
+    campaign_id: int | None = None
+
+
+class SiegeRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    army_id: int
+    location_id: int
+    day: int = 1
+    campaign_id: int | None = None
+
+
+class CampaignCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    faction_id: int
+    name: str
+    day: int = 1
+
+
+class BattleResponse(BaseModel):
+    id: int
+    campaign_id: int | None
+    attacker_army_id: int | None
+    defender_army_id: int | None
+    location_id: int | None
+    winner: str
+    attacker_losses: int
+    defender_losses: int
+    world_day: int
+
+
+class CampaignResponse(BaseModel):
+    id: int
+    faction_id: int
+    name: str
+    start_day: int
+    status: str

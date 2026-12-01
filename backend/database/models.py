@@ -71,6 +71,7 @@ class Location(Base, TimestampMixin):
     location_type: Mapped[str] = mapped_column(String(50), nullable=False)
     x: Mapped[int] = mapped_column(Integer, nullable=False)
     y: Mapped[int] = mapped_column(Integer, nullable=False)
+    defense: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     owner_faction_id: Mapped[int | None] = mapped_column(
         ForeignKey("factions.id"), nullable=True
@@ -590,3 +591,90 @@ class PlayerTreasury(Base, TimestampMixin):
     last_accrued_day: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     player: Mapped["PlayerProfile"] = relationship("PlayerProfile")
+
+
+class TroopType(Base, TimestampMixin):
+    __tablename__ = "troop_types"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
+    attack: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    defense: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    speed: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    cost: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    counter_vs: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class Army(Base, TimestampMixin):
+    __tablename__ = "armies"
+    __table_args__ = (
+        Index("ix_armies_faction_id", "faction_id"),
+        Index("ix_armies_location_id", "location_id"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    faction_id: Mapped[int] = mapped_column(
+        ForeignKey("factions.id"), nullable=False
+    )
+    location_id: Mapped[int] = mapped_column(
+        ForeignKey("locations.id"), nullable=False
+    )
+    commander_id: Mapped[int | None] = mapped_column(
+        ForeignKey("characters.id"), nullable=True
+    )
+    size: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    morale: Mapped[int] = mapped_column(Integer, default=100, nullable=False)
+    composition: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_day: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    faction: Mapped["Faction"] = relationship("Faction")
+    location: Mapped["Location"] = relationship("Location")
+    commander: Mapped["Character | None"] = relationship("Character")
+
+
+class Campaign(Base, TimestampMixin):
+    __tablename__ = "campaigns"
+    __table_args__ = (Index("ix_campaigns_faction_id", "faction_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    faction_id: Mapped[int] = mapped_column(
+        ForeignKey("factions.id"), nullable=False
+    )
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    start_day: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default="active", nullable=False)
+
+    faction: Mapped["Faction"] = relationship("Faction")
+
+
+class Battle(Base, TimestampMixin):
+    __tablename__ = "battles"
+    __table_args__ = (Index("ix_battles_campaign_id", "campaign_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    campaign_id: Mapped[int | None] = mapped_column(
+        ForeignKey("campaigns.id"), nullable=True
+    )
+    attacker_army_id: Mapped[int | None] = mapped_column(
+        ForeignKey("armies.id"), nullable=True
+    )
+    defender_army_id: Mapped[int | None] = mapped_column(
+        ForeignKey("armies.id"), nullable=True
+    )
+    location_id: Mapped[int | None] = mapped_column(
+        ForeignKey("locations.id"), nullable=True
+    )
+    winner: Mapped[str] = mapped_column(String(20), nullable=False)
+    attacker_losses: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    defender_losses: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    world_day: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    campaign: Mapped["Campaign | None"] = relationship("Campaign")
+    attacker_army: Mapped["Army | None"] = relationship(
+        "Army", foreign_keys="Battle.attacker_army_id"
+    )
+    defender_army: Mapped["Army | None"] = relationship(
+        "Army", foreign_keys="Battle.defender_army_id"
+    )
+    location: Mapped["Location | None"] = relationship("Location")

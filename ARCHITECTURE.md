@@ -109,3 +109,13 @@ text-v2/
 - Trade/Property/Business: code kiem tra gold/so luong truoc khi doi; transaction 1 lan.
 - Tax: thu tren ban hang va thu nhap kinh doanh (sink). `accrue_economy` idempotent theo ngay.
 - Khong dung AI; Game Engine la nguon du lieu.
+
+## Combat & Military (Phase 11)
+- `troop_types`: catalog (attack/defense/speed/cost/counter_vs).
+- `armies`: faction, location, commander, size, morale, composition JSON.
+- `campaigns` + `battles`: muon luoc; battle ghi winner/attacker_losses/defender_losses/world_day.
+- `locations.defense`: phong thuy; siege giam defense, thanh cong thi chuyen owner_faction_id.
+- Personal combat: deterministic seeded rounds; damage = f(STR, weapon, skill, armor, morale) * variance.
+- Army power = Σ count*(attack+defense) * morale/100 * commander bonus.
+- Casualties: `_apply_losses` giam size va composition ty le; morale giam moi round.
+- AI chi de xuat chien thuat; Engine tinh ket qua (RULE-02/04/05). Khong dung AI trong Phase 11.

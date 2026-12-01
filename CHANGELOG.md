@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added – Phase 11: Combat & Military
+- Models: `locations.defense`; new `troop_types`, `armies`, `campaigns`, `battles`.
+- Alembic migration `g7h8i9j0k1l2_add_combat_military`.
+- Engine `backend/systems/military.py`: deterministic seeded personal combat with
+  STR/equipment/skill/morale damage, troop types, armies + composition, army power,
+  field battles with proportional casualties, sieges vs location defense with
+  ownership transfer, and campaigns with battle log.
+- API `backend/api/military.py` (`/military` router) and schemas.
+- Tests `tests/test_military.py`; extended `tests/test_database.py`.
+- Docs: `docs/MILITARY_DESIGN.md`.
+
 ### Added – Phase 10: Economy & Inventory
 - Models: `items`, `properties`, `businesses`, `player_treasury`; `player_inventory.item_id`.
 - Alembic migration `f6g7h8i9j0k1_add_economy`.
