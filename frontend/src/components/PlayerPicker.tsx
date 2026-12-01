@@ -24,27 +24,27 @@ export function PlayerPicker() {
   return (
     <div className="picker">
       <div className="panel">
-        <h2>Chon nhan vat</h2>
+        <h2>Chọn nhân vật</h2>
         <ul className="list">
           {list.map((c) => (
             <li key={c.id}>
               <button onClick={() => setPlayerId(c.player_id)}>
-                {c.name} (cap {c.level})
+                {c.name} (cấp {c.level})
               </button>
             </li>
           ))}
         </ul>
-        <h3>Tao moi</h3>
+        <h3>Tạo mới</h3>
         <div className="row">
-          <input value={name} placeholder="Ten" onChange={(e) => setName(e.target.value)} />
+          <input value={name} placeholder="Tên" onChange={(e) => setName(e.target.value)} />
           <select value={background} onChange={(e) => setBackground(e.target.value)}>
-            <option value="binh_dan">Binh dan</option>
-            <option value="thu_sinh">Thu sinh</option>
-            <option value="quan_nhan">Quan nhan</option>
-            <option value="thuong_nhan">Thuong nhan</option>
-            <option value="gia_dinh_sa_sut">Gia dinh sa sut</option>
+            <option value="binh_dan">Bình dân</option>
+            <option value="thu_sinh">Thư sinh</option>
+            <option value="quan_nhan">Quân nhân</option>
+            <option value="thuong_nhan">Thương nhân</option>
+            <option value="gia_dinh_sa_sut">Gia đình sa sút</option>
           </select>
-          <button onClick={create}>Tao</button>
+          <button onClick={create}>Tạo</button>
         </div>
       </div>
     </div>

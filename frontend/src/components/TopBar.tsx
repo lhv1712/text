@@ -10,33 +10,33 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
       method: "POST",
       body: JSON.stringify({ name: "autosave" }),
     });
-    alert("Da luu game.");
+    alert("Đã lưu trò chơi.");
   };
 
   const load = async () => {
     if (playerId == null) return;
     await apiFetch(`/characters/${playerId}/load`, { method: "POST" });
     await refreshCharacter();
-    alert("Da tai game.");
+    alert("Đã tải trò chơi.");
   };
 
   return (
     <header className="topbar">
-      <div className="brand">Thien Ha Kieu Hung</div>
+      <div className="brand">Thiên Hà Kiều Hùng</div>
       <div className="clock">
-        Ngay {clock?.world_day ?? "?"} · Gio {clock?.world_time ?? "?"}
+        Ngày {clock?.world_day ?? "?"} · Giờ {clock?.world_time ?? "?"}
       </div>
       <div className="spacer" />
       <div className="player">
-        {character ? character.name : "Chua chon nhan vat"}
+        {character ? character.name : "Chưa chọn nhân vật"}
       </div>
       <button onClick={save} disabled={playerId == null}>
-        Luu
+        Lưu
       </button>
       <button onClick={load} disabled={playerId == null}>
-        Tai
+        Tải
       </button>
-      <button onClick={onOpenSettings}>Cai dat</button>
+      <button onClick={onOpenSettings}>Cài đặt</button>
     </header>
   );
 }

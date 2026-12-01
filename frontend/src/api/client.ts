@@ -1,4 +1,4 @@
-const BASE = "/api";
+const BASE = import.meta.env.DEV ? "/api" : "";
 
 export async function apiFetch<T = any>(
   path: string,
@@ -33,7 +33,7 @@ export async function streamChat(
     body: JSON.stringify({ prompt: message, max_tokens: 256 }),
   });
   if (!res.ok || !res.body) {
-    onChunk("[loi: khong the ket noi AI]");
+    onChunk("[lỗi: không thể kết nối AI]");
     onDone();
     return;
   }

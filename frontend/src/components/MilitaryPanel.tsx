@@ -2,6 +2,11 @@ import { useState } from "react";
 import { useApi } from "../hooks/useApi";
 import { apiFetch } from "../api/client";
 
+const WINNER_LABELS: Record<string, string> = {
+  attacker: "bên tấn công",
+  defender: "bên phòng thủ",
+};
+
 export function MilitaryPanel() {
   const armies = useApi<any[]>("/military/armies");
   const troops = useApi<any[]>("/military/troop-types");
@@ -15,7 +20,7 @@ export function MilitaryPanel() {
         method: "POST",
         body: JSON.stringify({ attacker_army_id: attacker, defender_army_id: defender, day: 1 }),
       });
-      alert(`Ket qua: ${res.winner} (attacker_losses ${res.attacker_losses}, defender_losses ${res.defender_losses})`);
+      alert(`Kết quả: ${WINNER_LABELS[res.winner] || res.winner} (tổn thất tấn công ${res.attacker_losses}, tổn thất phòng thủ ${res.defender_losses})`);
       armies.reload();
     } catch (e) {
       alert((e as Error).message);
@@ -24,10 +29,10 @@ export function MilitaryPanel() {
 
   return (
     <div className="panel">
-      <h2>Quan Su</h2>
+      <h2>Quân Sự</h2>
       <div className="row">
         <select value={attacker ?? ""} onChange={(e) => setAttacker(Number(e.target.value))}>
-          <option value="">Chon quan A</option>
+          <option value="">Chọn quân A</option>
           {(armies.data || []).map((a) => (
             <option key={a.id} value={a.id}>
               #{a.id} ({a.size})
@@ -35,28 +40,28 @@ export function MilitaryPanel() {
           ))}
         </select>
         <select value={defender ?? ""} onChange={(e) => setDefender(Number(e.target.value))}>
-          <option value="">Chon quan B</option>
+          <option value="">Chọn quân B</option>
           {(armies.data || []).map((a) => (
             <option key={a.id} value={a.id}>
               #{a.id} ({a.size})
             </option>
           ))}
         </select>
-        <button disabled={attacker == null || defender == null} onClick={battle}>Giao chien</button>
+        <button disabled={attacker == null || defender == null} onClick={battle}>Giao chiến</button>
       </div>
-      <h3>Loai binh</h3>
+      <h3>Loại binh</h3>
       <ul className="list">
         {(troops.data || []).map((t) => (
           <li key={t.id}>
-            {t.name} <span className="muted">atk {t.attack} def {t.defense}</span>
+            {t.name} <span className="muted">công {t.attack} thủ {t.defense}</span>
           </li>
         ))}
       </ul>
-      <h3>Quan doi</h3>
+      <h3>Quân đội</h3>
       <ul className="list">
         {(armies.data || []).map((a) => (
           <li key={a.id}>
-            #{a.id} · {a.size} quan · morale {a.morale}
+            #{a.id} · {a.size} quân · tinh thần {a.morale}
           </li>
         ))}
       </ul>

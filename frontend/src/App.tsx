@@ -33,16 +33,16 @@ export default function App() {
       <div className="right">
         <div className="tabs">
           <button className={tab === "quest" ? "active" : ""} onClick={() => setTab("quest")}>
-            Nhiem vu
+            Nhiệm vụ
           </button>
           <button className={tab === "faction" ? "active" : ""} onClick={() => setTab("faction")}>
-            The luc
+            Thế lực
           </button>
           <button className={tab === "economy" ? "active" : ""} onClick={() => setTab("economy")}>
-            Kinh te
+            Kinh tế
           </button>
           <button className={tab === "military" ? "active" : ""} onClick={() => setTab("military")}>
-            Quan su
+            Quân sự
           </button>
         </div>
         {tab === "quest" ? <QuestPanel /> : null}

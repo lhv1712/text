@@ -67,10 +67,14 @@ def load_character(db: Session, character_id: int) -> dict:
 
     profile = db.query(PlayerProfile).filter(PlayerProfile.character_id == char.id).first()
     attrs = {a.attribute_name: a.value for a in char.attributes}
-    skills = [
-        {"skill_name": s.skill_name, "level": s.level}
-        for s in db.query(PlayerSkill).filter(PlayerSkill.player_id == profile.id).all()
-    ]
+    skills = (
+        [
+            {"skill_name": s.skill_name, "level": s.level}
+            for s in db.query(PlayerSkill).filter(PlayerSkill.player_id == profile.id).all()
+        ]
+        if profile
+        else []
+    )
 
     return {
         "id": char.id,
@@ -86,9 +90,9 @@ def load_character(db: Session, character_id: int) -> dict:
         "max_morale": char.max_morale,
         "reputation": char.reputation,
         "attributes": attrs,
-        "gold": profile.gold,
+        "gold": profile.gold if profile else 0,
         "skills": skills,
-        "player_id": profile.id,
+        "player_id": profile.id if profile else None,
         "current_location_id": char.location_id,
     }
 

@@ -25,16 +25,16 @@ export function QuestPanel() {
 
   return (
     <div className="panel">
-      <h2>Nhiem Vu</h2>
+      <h2>Nhiệm Vụ</h2>
       <div className="tabs">
         <button className={tab === "available" ? "active" : ""} onClick={() => setTab("available")}>
-          Co the nhan
+          Có thể nhận
         </button>
         <button className={tab === "active" ? "active" : ""} onClick={() => setTab("active")}>
-          Dang lam
+          Đang làm
         </button>
       </div>
-      {q.loading ? <p>Dang tai...</p> : null}
+      {q.loading ? <p>Đang tải...</p> : null}
       {tab === "available"
         ? (q.data || []).map((quest: any) => (
             <div key={quest.id} className="card">
@@ -44,13 +44,13 @@ export function QuestPanel() {
                 disabled={playerId == null}
                 onClick={() => act(`/quests/${quest.id}/accept`, { player_id: playerId })}
               >
-                Nhan
+                Nhận
               </button>
             </div>
           ))
         : (q.data || []).map((inst: any) => (
             <div key={inst.id} className="card">
-              <strong>Phien #{inst.id}</strong>
+              <strong>Phiên #{inst.id}</strong>
               {(inst.objectives || []).map((o: any) => (
                 <div key={o.id} className="objective">
                   <span>{o.objective_text}</span>
@@ -67,8 +67,8 @@ export function QuestPanel() {
                 </div>
               ))}
               <div className="row">
-                <button onClick={() => act(`/quests/instances/${inst.id}/complete`)}>Hoan thanh</button>
-                <button onClick={() => act(`/quests/instances/${inst.id}/abandon`)}>Bo</button>
+                <button onClick={() => act(`/quests/instances/${inst.id}/complete`)}>Hoàn thành</button>
+                <button onClick={() => act(`/quests/instances/${inst.id}/abandon`)}>Bỏ</button>
               </div>
             </div>
           ))}

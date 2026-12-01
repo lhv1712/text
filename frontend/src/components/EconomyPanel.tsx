@@ -42,10 +42,10 @@ export function EconomyPanel() {
 
   return (
     <div className="panel">
-      <h2>Kinh Te</h2>
+      <h2>Kinh Tế</h2>
       <div className="row">
         <select value={itemId ?? ""} onChange={(e) => setItemId(Number(e.target.value))}>
-          <option value="">Chon vat pham</option>
+          <option value="">Chọn vật phẩm</option>
           {(items.data || []).map((i) => (
             <option key={i.id} value={i.id}>
               {i.name} ({i.base_price})
@@ -59,21 +59,21 @@ export function EconomyPanel() {
           onChange={(e) => setCount(Number(e.target.value))}
         />
         <button disabled={itemId == null} onClick={() => trade("buy")}>Mua</button>
-        <button disabled={itemId == null} onClick={() => trade("sell")}>Ban</button>
+        <button disabled={itemId == null} onClick={() => trade("sell")}>Bán</button>
       </div>
-      <h3>Tui do</h3>
+      <h3>Túi đồ</h3>
       <ul className="list">
         {(inv.data || []).map((r) => (
           <li key={r.id}>
             {r.item_name} x{r.quantity}
-            {r.is_equipped ? " (trang bi)" : ""}
+            {r.is_equipped ? " (trang bị)" : ""}
           </li>
         ))}
       </ul>
-      <h3>Kho bau</h3>
-      <p>So du: {treasury.data?.balance ?? 0}</p>
+      <h3>Kho bạc</h3>
+      <p>Số dư: {treasury.data?.balance ?? 0}</p>
       <div className="row">
-        <button onClick={() => deposit(100)}>Gui 100</button>
+        <button onClick={() => deposit(100)}>Gửi 100</button>
       </div>
     </div>
   );

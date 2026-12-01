@@ -8,11 +8,11 @@ export function TimelinePanel() {
   );
   return (
     <div className="panel timeline-panel">
-      <h2>Dong thoi gian</h2>
+      <h2>Dòng thời gian</h2>
       <ul className="list">
         {(data || []).map((e) => (
           <li key={e.id}>
-            <span className="muted">Ngay {e.world_day}</span> {e.description || e.name}
+            <span className="muted">Ngày {e.world_day}</span> {e.description || e.name}
           </li>
         ))}
       </ul>

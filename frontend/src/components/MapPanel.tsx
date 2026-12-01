@@ -2,6 +2,13 @@ import { useApi } from "../hooks/useApi";
 import { useGame } from "../context/GameContext";
 import { apiFetch } from "../api/client";
 
+const LOCATION_TYPE_LABELS: Record<string, string> = {
+  city: "thành",
+  town: "thị trấn",
+  village: "làng",
+  fort: "pháo đài",
+};
+
 export function MapPanel() {
   const { data, loading, error } = useApi<any>("/world/map");
   const { playerId, character, refreshClock } = useGame();
@@ -19,13 +26,13 @@ export function MapPanel() {
     }
   };
 
-  if (loading) return <div className="panel">Dang tai ban do...</div>;
-  if (error) return <div className="panel">Loi: {error}</div>;
+  if (loading) return <div className="panel">Đang tải bản đồ...</div>;
+  if (error) return <div className="panel">Lỗi: {error}</div>;
 
   const current = character?.current_location_id;
   return (
     <div className="panel map-panel">
-      <h2>Ban Do</h2>
+      <h2>Bản Đồ</h2>
       <div className="map-grid">
         {(data?.locations || []).map((loc: any) => (
           <button
@@ -35,9 +42,9 @@ export function MapPanel() {
           >
             <strong>{loc.name}</strong>
             <small>
-              {loc.location_type} ({loc.x},{loc.y})
+              {LOCATION_TYPE_LABELS[loc.location_type] || loc.location_type} ({loc.x},{loc.y})
             </small>
-            {loc.owner_faction_id ? <em>co chu</em> : null}
+            {loc.owner_faction_id ? <em>có chủ</em> : null}
           </button>
         ))}
       </div>

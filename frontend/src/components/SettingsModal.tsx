@@ -5,19 +5,19 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h2>Cai dat</h2>
+        <h2>Cài đặt</h2>
         <label>
-          Theme
+          Giao diện
           <select
             value={settings.theme}
             onChange={(e) => setSettings({ ...settings, theme: e.target.value as any })}
           >
-            <option value="dark">Toi</option>
-            <option value="light">Sang</option>
+            <option value="dark">Tối</option>
+            <option value="light">Sáng</option>
           </select>
         </label>
         <label>
-          Co chu
+          Cỡ chữ
           <input
             type="number"
             min={12}
@@ -27,7 +27,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           />
         </label>
         <label>
-          AI max tokens
+          Số token AI tối đa
           <input
             type="number"
             min={64}
@@ -36,7 +36,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
             onChange={(e) => setSettings({ ...settings, aiMaxTokens: Number(e.target.value) })}
           />
         </label>
-        <button onClick={onClose}>Dong</button>
+        <button onClick={onClose}>Đóng</button>
       </div>
     </div>
   );

@@ -31,7 +31,7 @@ export function ChatPanel() {
 
   return (
     <div className="panel chat-panel">
-      <h2>AI Game Master</h2>
+      <h2>Quản Trò Chơi AI</h2>
       <div className="chat-log" ref={scrollRef}>
         {messages.map((m, i) => (
           <div key={i} className={"msg " + m.role}>
@@ -42,12 +42,12 @@ export function ChatPanel() {
       <div className="row">
         <input
           value={input}
-          placeholder="Nhap lenh..."
+          placeholder="Nhập lệnh..."
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && send()}
         />
         <button onClick={send} disabled={busy}>
-          Gui
+          Gửi
         </button>
       </div>
     </div>
