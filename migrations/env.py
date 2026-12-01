@@ -30,6 +30,7 @@ from backend.database.models import (
     Army,
     Campaign,
     Battle,
+    Population,
     Quest,
     QuestInstance,
     QuestObjective,

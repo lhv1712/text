@@ -119,3 +119,15 @@ text-v2/
 - Army power = Σ count*(attack+defense) * morale/100 * commander bonus.
 - Casualties: `_apply_losses` giam size va composition ty le; morale giam moi round.
 - AI chi de xuat chien thuat; Engine tinh ket qua (RULE-02/04/05). Khong dung AI trong Phase 11.
+
+## World Simulator (Phase 12)
+- `populations`: dan so theo location (size, growth_rate, last_updated_day).
+- `simulate_day(db, day, seed)`: tick xac dinh theo ngay; thu tu scheduler -> NPC -> faction/political -> military -> economic -> population -> consistency.
+- Scheduler: xu ly world_events (is_processed=0, world_day<=day) co gioi han; danh dau processed.
+- NPC: dung `decide_npc_action` (khong goi AI tung NPC); di chuyen theo schedule.
+- Faction/political: dieu chinh quan he, ghi political events.
+- Military: army co war -> move + siege/battle (bounded).
+- Economic: `accrue_economy` cho moi player.
+- Population: tang/giam theo growth_rate + seed.
+- Consistency: `check_consistency` tra ve danh sach loi (dangling refs).
+- Last day luu o world_state key `last_simulated_day`. Khong dung AI (tru su kien quan trong, optional).

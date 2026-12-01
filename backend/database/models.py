@@ -678,3 +678,17 @@ class Battle(Base, TimestampMixin):
         "Army", foreign_keys="Battle.defender_army_id"
     )
     location: Mapped["Location | None"] = relationship("Location")
+
+
+class Population(Base, TimestampMixin):
+    __tablename__ = "populations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    location_id: Mapped[int] = mapped_column(
+        ForeignKey("locations.id"), nullable=False, unique=True
+    )
+    size: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    growth_rate: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    last_updated_day: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+
+    location: Mapped["Location"] = relationship("Location")

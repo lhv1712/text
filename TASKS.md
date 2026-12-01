@@ -88,5 +88,17 @@
 - P11-11 Casualties: Completed
 - P11-12 Military campaign: Completed
 
-## Phase 12-15
+## Phase 12 – World Simulator
+- P12-01 NPC simulation: Completed
+- P12-02 Faction simulation: Completed
+- P12-03 Political simulation: Completed
+- P12-04 Military simulation: Completed
+- P12-05 Economic simulation: Completed
+- P12-06 Population: Completed
+- P12-07 Territory changes: Completed
+- P12-08 Event generation: Completed
+- P12-09 Event scheduler: Completed
+- P12-10 World consistency: Completed
+
+## Phase 13-15
 - Pending

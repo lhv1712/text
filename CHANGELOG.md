@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added – Phase 12: World Simulator
+- Model: `populations`.
+- Alembic migration `h8i9j0k1l2m3_add_world_simulator`.
+- Engine `backend/systems/simulator.py`: deterministic day tick
+  (`simulate_day`) running scheduler → NPC → faction/political → military →
+  economic → population → consistency; bounded loops; last day in world_state.
+- API `backend/api/simulation.py` (`/simulation` router) and schemas.
+- Tests `tests/test_simulation.py`; extended `tests/test_database.py`.
+- Docs: `docs/SIMULATION_DESIGN.md`.
+
 ### Added – Phase 11: Combat & Military
 - Models: `locations.defense`; new `troop_types`, `armies`, `campaigns`, `battles`.
 - Alembic migration `g7h8i9j0k1l2_add_combat_military`.

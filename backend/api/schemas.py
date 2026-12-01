@@ -514,3 +514,17 @@ class CampaignResponse(BaseModel):
     name: str
     start_day: int
     status: str
+
+
+class SimulateRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    day: int
+    seed: int | None = None
+
+
+class PopulationResponse(BaseModel):
+    id: int
+    location_id: int
+    size: int
+    growth_rate: int
+    last_updated_day: int

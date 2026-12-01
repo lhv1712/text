@@ -44,6 +44,7 @@ def test_all_tables_exist():
         "armies",
         "campaigns",
         "battles",
+        "populations",
         "player_skills",
         "quests",
         "quest_instances",
