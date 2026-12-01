@@ -118,6 +118,8 @@ def load_game(db: Session, character_id: int) -> dict:
 
     snapshot = json.loads(save.save_data)
     data = snapshot.get("character", {})
+    if data.get("id") != character_id:
+        return load_character(db, character_id)
     profile = db.query(PlayerProfile).filter(PlayerProfile.character_id == char.id).first()
 
     char.name = data.get("name", char.name)

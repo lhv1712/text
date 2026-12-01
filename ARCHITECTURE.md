@@ -139,3 +139,10 @@ text-v2/
 - Serving: dev Vite proxy `/api` -> FastAPI :8000; prod FastAPI mount `StaticFiles(frontend/dist, html=True)` tai `/` (sau routers).
 - Backend glue: `GET /characters`, `GET /characters/{id}`, `POST /characters/{id}/load`, `GET /world/clock`, `GET /world/timeline`.
 - Settings luu localStorage (theme, text size, AI max tokens). Khong dung mobile/account.
+
+## Testing & Build (Phase 14)
+- `pytest.ini`: testpaths=tests, -q, markers slow/ai.
+- Tests: unit + integration + save/load + 30-day sim + offline (MockRuntime) + performance (30-day <30s, layout 1920x1080 static).
+- AI tests dung MockRuntime mac dinh; `tests/benchmark_ai.py` optional real model.
+- Build: `scripts/build.ps1|sh` (npm build frontend + compileall + pytest); run: `scripts/run.ps1|sh` (uvicorn phuc vu `frontend/dist`).
+- MVP acceptance: `docs/MVP_ACCEPTANCE.md` map 13 test cases.

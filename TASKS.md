@@ -114,5 +114,19 @@
 - P13-11 Settings: Completed
 - P13-12 Performance: Completed
 
-## Phase 14-15
+## Phase 14 – Testing & MVP
+- P14-01 Unit test: Completed
+- P14-02 Integration test: Completed
+- P14-03 AI test: Completed
+- P14-04 Save/load test: Completed
+- P14-05 World simulation test: Completed
+- P14-06 Performance test: Completed
+- P14-07 Offline test: Completed
+- P14-08 MVP acceptance: Completed
+- P14-09 Bug fix: Completed
+- P14-10 Documentation: Completed
+- P14-11 Build: Completed
+- P14-12 Release: Completed
+
+## Phase 15 – Post-MVP
 - Pending

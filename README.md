@@ -5,19 +5,20 @@ Game RPG the gioi mo, nhan vat tu tao xuyen kho, tuong tac bang ngon ngu tu nhie
 ## Kien truc
 - Local-first, choi duoc offline
 - Backend: Python + FastAPI
-- Frontend: HTML + CSS + JavaScript
+- Frontend: React 18 + Vite + TypeScript
 - Co so du lieu: SQLite
-- AI Runtime: llama.cpp + Vulkan + Qwen2.5-3B-Instruct GGUF Q4_K_M
+- AI Runtime: llama.cpp + Vulkan + Qwen2.5-3B-Instruct GGUF Q4_K_M (MockRuntime khi thieu model)
 - Game Engine la nguon du lieu co thuan duy nhat
 
 ## Cau truc thu muc
 ```
 backend/     # API va Game Engine
-frontend/    # Giao dien web
+frontend/    # Giao dien React (Vite)
 data/        # Du lieu the gioi (canonical, generated, templates)
 models/      # Model AI local
 saves/       # Luu tro choi
 tests/       # Kiem thu
+scripts/     # Build/run scripts
 docs/        # Tai liu
 ```
 
@@ -40,19 +41,40 @@ pip install -r requirements.txt
 ```powershell
 copy .env.example .env
 ```
-Chinh sua `.env` neu can thiet.
 
-### 4. Chay backend
+### 4. Build frontend (lan dau / sau khi sua UI)
 ```powershell
-uvicorn backend.main:app --reload
+cd frontend
+npm install
+npm run build
+cd ..
 ```
+Hoac chay `scripts/build.ps1` (build + compile + test).
 
-### 5. Mo frontend
-Mo `frontend/index.html` trinh duyet hoac phuc vu qua static file server.
+### 5. Chay backend (phuc vu ca API va frontend dist)
+```powershell
+uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+Hoac `scripts/run.ps1`. Mo `http://127.0.0.1:8000/`.
 
-### 6. Kiem tra API
-Truy cap `http://127.0.0.1:8000/health` se tra ve `{"status": "ok"}`.
+### 6. Che do dev (hot reload UI)
+```powershell
+# terminal 1: backend
+uvicorn backend.main:app --reload
+# terminal 2: frontend
+cd frontend; npm run dev
+```
+Vite proxy `/api` -> `http://127.0.0.1:8000`.
+
+### 7. Offline
+Khong can model/Internet: `get_runtime()` tu dung MockRuntime; toan bo luong chay duoc.
+
+### 8. Kiem tra API / test
+- `http://127.0.0.1:8000/health` -> `{"status": "ok"}`
+- `pytest` (hoac `python -m pytest`)
 
 ## Tai liu lien quan
 - `ARCHITECTURE.md` – kien truc tong the
+- `docs/TESTING.md` – huong dan test
+- `docs/MVP_ACCEPTANCE.md` – nghiem thu MVP
 - `plan.txt` – ke hoach trien khai chi tiet

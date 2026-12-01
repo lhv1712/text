@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added – Phase 14: Testing & MVP
+- `pytest.ini` (testpaths, markers slow/ai).
+- Tests: `test_save_load.py`, `test_mvp.py` (acceptance + 30-day sim),
+  `test_offline.py` (MockRuntime full flow), `test_performance.py`
+  (30-day <30s + 1920x1080 layout check).
+- Build/run scripts: `scripts/build.ps1|sh`, `scripts/run.ps1|sh`.
+- Docs: `docs/TESTING.md`, `docs/MVP_ACCEPTANCE.md`; README dev/prod/offline.
+
 ### Added – Phase 13: Frontend
 - React 18 + Vite + TypeScript app under `frontend/` (replaces vanilla page).
 - Panels: character, map, quest, faction, economy, military; AI Game Master chat (SSE),
